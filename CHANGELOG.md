@@ -2,6 +2,22 @@
 
 All notable changes, bug fixes, and feature additions to **Path OrderSync Pro** are documented here.
 
+## [v1.9.12] - 2026-12-01
+
+### 🎨 Left-Aligned Action Columns, Always-Clickable Local/Cloud, Crisp #FFFFFF/#333333 Table & Non-Topmost Settings:
+- **Left-Aligned `Make Local` & `Make Cloud` Columns:**
+  - Aligned `Local` and `Cloud` cell overlays to the left (`anchor="w"`) to match column headers and all other table columns.
+- **Always-Clickable `Local` & `Cloud` Buttons with Hand Cursor (`hand2`):**
+  - Both `Local` and `Cloud` cells now show a clickable hand cursor (`hand2`) and remain clickable regardless of whether Status is `Dropbox` or `Local`, allowing instant retry if a process gets stuck.
+- **Settings Popup Window Behavior Fix:**
+  - Removed forced system-wide `-topmost` on `SettingsDialog` so switching to other applications (e.g., browser) naturally places Settings behind the active window.
+- **Updated Table Colors & `#333333` Row Stroke:**
+  - All Status badge/row backgrounds set to **`#FFFFFF`**.
+  - Selected row highlight color set to **`#F5F4FD`**.
+  - Inter-row separator stroke updated from `#FFFFFF` to **`#333333`**.
+
+---
+
 ## [v1.9.11] - 2026-11-26
 
 ### 🎯 Bold Status Colors, Bottom-Edge Clipping Fix & Auto Single-Row Recoloring:

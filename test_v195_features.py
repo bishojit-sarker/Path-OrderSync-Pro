@@ -7,11 +7,11 @@ import app
 
 class TestV195Features(unittest.TestCase):
     def test_version_bump(self):
-        self.assertIn(app.CURRENT_VERSION, ["v1.9.5", "v1.9.6", "v1.9.7", "v1.9.8", "v1.9.9", "v1.9.10", "v1.9.11"])
+        self.assertIn(app.CURRENT_VERSION, ["v1.9.5", "v1.9.6", "v1.9.7", "v1.9.8", "v1.9.9", "v1.9.10", "v1.9.11", "v1.9.12"])
         print("✓ Version bump verified: v1.9.5")
 
     def test_cursor_motion_logic_active_vs_dimmed(self):
-        """Tests that hand2 cursor appears only on active buttons, and arrow cursor on dimmed/disabled buttons."""
+        """Tests that hand2 cursor appears on both Local and Cloud buttons (even when dimmed), and arrow on disabled '-'."""
         class MockTreeApp:
             def __init__(self):
                 self.configured_cursor = None
@@ -28,30 +28,26 @@ class TestV195Features(unittest.TestCase):
         event.x = 100
         event.y = 50
 
-        # Case 1: Status is "Local"
-        # Make Local (#6) is dimmed -> cursor should be arrow
+        # Case 1: Status is "Local" -> both Make Local (#6) and Make Cloud (#7) show hand2
         mock.tree.identify_column.return_value = "#6"
         mock.tree.identify_row.return_value = "row_loc"
         mock.tree.item.return_value = ("#460040", "creative_path", "Local", "1/1", "12 MB", "Local", "Cloud", "📁 Open")
         mock._on_tree_motion(event)
-        self.assertEqual(mock.configured_cursor, "arrow")
+        self.assertEqual(mock.configured_cursor, "hand2")
 
-        # Make Cloud (#7) is active -> cursor should be hand2
         mock.tree.identify_column.return_value = "#7"
         mock._on_tree_motion(event)
         self.assertEqual(mock.configured_cursor, "hand2")
 
-        # Case 2: Status is "Dropbox"
-        # Make Local (#6) is active -> cursor should be hand2
+        # Case 2: Status is "Dropbox" -> both Make Local (#6) and Make Cloud (#7) show hand2
         mock.tree.identify_column.return_value = "#6"
         mock.tree.item.return_value = ("#460040", "khandoker_graphics", "Dropbox", "0/1", "56 MB", "Local", "Cloud", "📁 Open")
         mock._on_tree_motion(event)
         self.assertEqual(mock.configured_cursor, "hand2")
 
-        # Make Cloud (#7) is dimmed -> cursor should be arrow
         mock.tree.identify_column.return_value = "#7"
         mock._on_tree_motion(event)
-        self.assertEqual(mock.configured_cursor, "arrow")
+        self.assertEqual(mock.configured_cursor, "hand2")
 
         # Case 3: Status is "FTP"
         # Both #6 and #7 are "-" -> cursor should be arrow

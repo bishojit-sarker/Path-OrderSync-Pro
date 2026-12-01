@@ -133,7 +133,7 @@ APP_NAME = "Path OrderSync Pro"
 
 APP_TAGLINE = "Sync Smarter. Work Faster. Better Quality."
 
-CURRENT_VERSION = "v1.9.11"
+CURRENT_VERSION = "v1.9.12"
 
 GITHUB_REPO = "bishojit-sarker/Path-OrderSync-Pro"
 
@@ -182,17 +182,17 @@ BRAND_THEMES = {
         "btn_disabled_fg": "#94a3b8",
         "tree_bg": "#ffffff",
         "tree_heading": "#f1f6fb",
-        "tree_select": "#AFA8F1",
+        "tree_select": "#F5F4FD",
         "tree_select_fg": "#1F1D2F",
-        "status_local_bg": "#F5F4FD",
+        "status_local_bg": "#FFFFFF",
         "status_local_fg": "#1F1D2F",
-        "status_sync_bg": "#F5F4FD",
+        "status_sync_bg": "#FFFFFF",
         "status_sync_fg": "#1F1D2F",
-        "status_cloud_bg": "#F5F4FD",
+        "status_cloud_bg": "#FFFFFF",
         "status_cloud_fg": "#1F1D2F",
-        "status_notfound_bg": "#F5F4FD",
+        "status_notfound_bg": "#FFFFFF",
         "status_notfound_fg": "#1F1D2F",
-        "status_ftp_bg": "#F5F4FD",
+        "status_ftp_bg": "#FFFFFF",
         "status_ftp_fg": "#1F1D2F",
         "row_sync_bg": "#e1effe",
         "row_sync_fg": "#1e429f",
@@ -4108,7 +4108,7 @@ def fetch_all_releases():
 
     # Only include VERIFIED AVAILABLE releases (active build, local binary, or valid GitHub asset)
 
-    candidate_tags = [CURRENT_VERSION, "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
+    candidate_tags = [CURRENT_VERSION, "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
 
     for t in github_releases:
 
@@ -4188,8 +4188,9 @@ class SettingsDialog(ctk.CTkToplevel):
         self.theme = getattr(parent, "theme", BRAND_THEMES["light"])
         t = self.theme
         self.configure(fg_color=t["bg_canvas"])
-        # Keep Settings dialog on top and still (do not make transient to prevent Windows from hiding it on theme change)
-        self.attributes("-topmost", True)
+        # Allow Settings dialog to go behind other Windows applications when user switches windows
+        self.attributes("-topmost", False)
+        self.lift()
         self.deiconify()
         self.protocol("WM_DELETE_WINDOW", self._on_close)
         self.bind("<Destroy>", self._on_destroy_event)
@@ -4961,11 +4962,11 @@ del "%~f0"
 
     def _apply_new_theme(self, new_theme):
         self.parent._set_theme(new_theme)
-        # Keep SettingsDialog still, visible, and focused on top
+        # Keep SettingsDialog visible above main app without forcing system-wide topmost
         try:
             self.deiconify()
+            self.attributes("-topmost", False)
             self.lift()
-            self.attributes("-topmost", True)
             self.focus_force()
         except Exception:
             pass
@@ -6383,10 +6384,10 @@ class QCBatchLoaderApp(ctk.CTk):
 
         self.tree.tag_configure("row_notfound", background=t["status_notfound_bg"], foreground=t["status_notfound_fg"])
 
-        self.tree.tag_configure("row_ftp", background=t.get("status_ftp_bg", "#F5F4FD"), foreground=t.get("status_ftp_fg", "#1F1D2F"))
+        self.tree.tag_configure("row_ftp", background=t.get("status_ftp_bg", "#FFFFFF"), foreground=t.get("status_ftp_fg", "#1F1D2F"))
 
-        # Multi-vendor sequential tags: first vendor #F5F4FD, subsequent vendors #FCFDF4
-        self.tree.tag_configure("row_v0", background="#F5F4FD" if is_light else t["bg_card"], foreground="#1F1D2F" if is_light else t["text_main"])
+        # Multi-vendor sequential tags: first vendor #FFFFFF, subsequent vendors #FCFDF4
+        self.tree.tag_configure("row_v0", background="#FFFFFF" if is_light else t["bg_card"], foreground="#1F1D2F" if is_light else t["text_main"])
         self.tree.tag_configure("row_v1", background="#FCFDF4" if is_light else t["bg_card"], foreground="#1F1D2F" if is_light else t["text_main"])
 
         # Text selection overlay state for Order ID column & Action cell overlays (Point 1 & Point 7)
@@ -7033,8 +7034,7 @@ class QCBatchLoaderApp(ctk.CTk):
             return
         vals = self.tree.item(item_id, "values")
         btn_text = str(vals[5]).strip() if vals and len(vals) > 5 else ""
-        status_lower = str(vals[2]).strip().lower() if vals and len(vals) > 2 else ""
-        if "local" in btn_text.lower() and ("dropbox" in status_lower or "online" in status_lower):
+        if "local" in btn_text.lower() or "syncing" in btn_text.lower():
             self._make_single_order_local(item_id)
         else:
             self.tree.selection_set(item_id)
@@ -7044,8 +7044,7 @@ class QCBatchLoaderApp(ctk.CTk):
             return
         vals = self.tree.item(item_id, "values")
         btn_text = str(vals[6]).strip() if vals and len(vals) > 6 else ""
-        status_lower = str(vals[2]).strip().lower() if vals and len(vals) > 2 else ""
-        if ("online" in btn_text.lower() or "cloud" in btn_text.lower()) and "local" in status_lower:
+        if "online" in btn_text.lower() or "cloud" in btn_text.lower() or "offloading" in btn_text.lower():
             self._make_single_order_online(item_id)
         else:
             self.tree.selection_set(item_id)
@@ -7123,13 +7122,13 @@ class QCBatchLoaderApp(ctk.CTk):
             is_selected = iid in selected_set
             tags = self.tree.item(iid, "tags")
             if is_selected:
-                row_bg = t.get("tree_select", "#AFA8F1")
+                row_bg = t.get("tree_select", "#F5F4FD")
             elif not is_light:
                 row_bg = t.get("bg_card", "#161c36")
             elif "row_v1" in tags:
                 row_bg = "#FCFDF4"
             else:
-                row_bg = "#F5F4FD"
+                row_bg = "#FFFFFF"
 
             cloud_active_fg = "#1d4ed8" if is_light else "#60a5fa"
             local_active_fg = "#DDB944"
@@ -7149,37 +7148,38 @@ class QCBatchLoaderApp(ctk.CTk):
                 st_fg = "#1F1D2F" if is_light else t["text_main"]
 
             # Per User Requirements:
-            # - Status == "Local": Make Local is dimmed (light color, arrow), Make Cloud is active (#1d4ed8 bold, hand2)
-            # - Status == "Dropbox": Make Local is active (#DDB944 bold, hand2), Make Cloud is dimmed (light color, arrow)
+            # - Both Make Local & Make Cloud show hand2 cursor and remain clickable for Local/Dropbox/stuck states
             # - Status == "FTP" or Not Found: both are disabled ("-", dimmed, arrow)
+            loc_clickable = bool(val_loc and val_loc not in ("-", "[ - ]"))
+            cld_clickable = bool(val_cld and val_cld not in ("-", "[ - ]"))
             if "local" in status_lower:
                 loc_fg = dim_fg
                 loc_font = font_dim
-                loc_cursor = "arrow"
+                loc_cursor = "hand2" if loc_clickable else "arrow"
                 cld_fg = cloud_active_fg
                 cld_font = font_active
-                cld_cursor = "hand2"
+                cld_cursor = "hand2" if cld_clickable else "arrow"
             elif "dropbox" in status_lower or "online" in status_lower:
                 loc_fg = local_active_fg
                 loc_font = font_active
-                loc_cursor = "hand2"
+                loc_cursor = "hand2" if loc_clickable else "arrow"
                 cld_fg = dim_fg
                 cld_font = font_dim
-                cld_cursor = "arrow"
+                cld_cursor = "hand2" if cld_clickable else "arrow"
             elif "syncing" in status_lower or "%" in status_lower:
                 loc_fg = local_active_fg
                 loc_font = font_active
-                loc_cursor = "arrow"
+                loc_cursor = "hand2" if loc_clickable else "arrow"
                 cld_fg = dim_fg
                 cld_font = font_dim
-                cld_cursor = "arrow"
+                cld_cursor = "hand2" if cld_clickable else "arrow"
             elif "offloading" in status_lower:
                 loc_fg = dim_fg
                 loc_font = font_dim
-                loc_cursor = "arrow"
+                loc_cursor = "hand2" if loc_clickable else "arrow"
                 cld_fg = cloud_active_fg
                 cld_font = font_active
-                cld_cursor = "arrow"
+                cld_cursor = "hand2" if cld_clickable else "arrow"
             else:
                 loc_fg = dim_fg
                 loc_font = font_dim
@@ -7207,11 +7207,11 @@ class QCBatchLoaderApp(ctk.CTk):
                 )
                 lbl_st.place(x=box_st[0], y=box_st[1], width=box_st[2], height=cell_h)
 
-            # Make Local Overlay Label
+            # Make Local Overlay Label (left aligned)
             k_loc = f"{iid}_make_local"
             active_keys.add(k_loc)
             if k_loc not in self._action_cell_overlays or not self._action_cell_overlays[k_loc].winfo_exists():
-                lbl_loc = tk.Label(self.tree, anchor="center", bd=0, highlightthickness=0, padx=0, pady=0)
+                lbl_loc = tk.Label(self.tree, anchor="w", bd=0, highlightthickness=0, padx=4, pady=0)
                 lbl_loc.bind("<Button-1>", lambda e, r=iid: self._on_local_cell_click(r))
                 lbl_loc.bind("<MouseWheel>", lambda e: self.tree.event_generate("<MouseWheel>", delta=e.delta, x=e.x, y=e.y))
                 self._action_cell_overlays[k_loc] = lbl_loc
@@ -7221,15 +7221,17 @@ class QCBatchLoaderApp(ctk.CTk):
                 bg=row_bg,
                 fg=loc_fg,
                 font=loc_font,
-                cursor=loc_cursor
+                cursor=loc_cursor,
+                anchor="w",
+                padx=4
             )
             lbl_loc.place(x=box_loc[0], y=box_loc[1], width=box_loc[2], height=cell_h)
 
-            # Make Cloud Overlay Label
+            # Make Cloud Overlay Label (left aligned)
             k_cld = f"{iid}_make_online"
             active_keys.add(k_cld)
             if k_cld not in self._action_cell_overlays or not self._action_cell_overlays[k_cld].winfo_exists():
-                lbl_cld = tk.Label(self.tree, anchor="center", bd=0, highlightthickness=0, padx=0, pady=0)
+                lbl_cld = tk.Label(self.tree, anchor="w", bd=0, highlightthickness=0, padx=4, pady=0)
                 lbl_cld.bind("<Button-1>", lambda e, r=iid: self._on_cloud_cell_click(r))
                 lbl_cld.bind("<MouseWheel>", lambda e: self.tree.event_generate("<MouseWheel>", delta=e.delta, x=e.x, y=e.y))
                 self._action_cell_overlays[k_cld] = lbl_cld
@@ -7239,19 +7241,21 @@ class QCBatchLoaderApp(ctk.CTk):
                 bg=row_bg,
                 fg=cld_fg,
                 font=cld_font,
-                cursor=cld_cursor
+                cursor=cld_cursor,
+                anchor="w",
+                padx=4
             )
             lbl_cld.place(x=box_cld[0], y=box_cld[1], width=box_cld[2], height=cell_h)
 
-            # Thin 1px white horizontal separator stroke between rows (never bleed onto bottom border)
+            # Thin 1px #333333 horizontal separator stroke between rows (never bleed onto bottom border)
             sep_y = box_loc[1] + box_loc[3] - 1
             if tree_h <= 20 or sep_y < tree_h - 2:
                 active_sep_keys.add(iid)
                 if iid not in self._row_separators or not self._row_separators[iid].winfo_exists():
-                    sep = tk.Frame(self.tree, bg="#FFFFFF" if is_light else t.get("border", "#263056"), bd=0, highlightthickness=0)
+                    sep = tk.Frame(self.tree, bg="#333333" if is_light else t.get("border", "#263056"), bd=0, highlightthickness=0)
                     self._row_separators[iid] = sep
                 sep = self._row_separators[iid]
-                sep.configure(bg="#FFFFFF" if is_light else t.get("border", "#263056"))
+                sep.configure(bg="#333333" if is_light else t.get("border", "#263056"))
                 sep.place(x=0, y=sep_y, width=tree_w, height=1)
             elif iid in self._row_separators:
                 try:
@@ -7511,8 +7515,8 @@ class QCBatchLoaderApp(ctk.CTk):
             try:
                 if dlg.winfo_exists():
                     dlg.deiconify()
+                    dlg.attributes("-topmost", False)
                     dlg.lift()
-                    dlg.attributes("-topmost", True)
                     dlg.focus_force()
                     pass
                     return
@@ -7522,8 +7526,8 @@ class QCBatchLoaderApp(ctk.CTk):
 
         self.settings_dialog = SettingsDialog(self)
         try:
+            self.settings_dialog.attributes("-topmost", False)
             self.settings_dialog.lift()
-            self.settings_dialog.attributes("-topmost", True)
             self.settings_dialog.focus_force()
             pass
         except Exception:
@@ -7786,8 +7790,8 @@ class QCBatchLoaderApp(ctk.CTk):
             self.tree.tag_configure("row_syncing", background=t["status_sync_bg"], foreground=t["status_sync_fg"])
             self.tree.tag_configure("row_online", background=t["status_cloud_bg"], foreground=t["status_cloud_fg"])
             self.tree.tag_configure("row_notfound", background=t["status_notfound_bg"], foreground=t["status_notfound_fg"])
-            self.tree.tag_configure("row_ftp", background=t.get("status_ftp_bg", "#F5F4FD"), foreground=t.get("status_ftp_fg", "#1F1D2F"))
-            self.tree.tag_configure("row_v0", background="#F5F4FD" if is_light else t["bg_card"], foreground="#1F1D2F" if is_light else t["text_main"])
+            self.tree.tag_configure("row_ftp", background=t.get("status_ftp_bg", "#FFFFFF"), foreground=t.get("status_ftp_fg", "#1F1D2F"))
+            self.tree.tag_configure("row_v0", background="#FFFFFF" if is_light else t["bg_card"], foreground="#1F1D2F" if is_light else t["text_main"])
             self.tree.tag_configure("row_v1", background="#FCFDF4" if is_light else t["bg_card"], foreground="#1F1D2F" if is_light else t["text_main"])
             self._update_all_tree_overlays()
 
@@ -8167,17 +8171,7 @@ class QCBatchLoaderApp(ctk.CTk):
             status_val = str(vals[2]).strip().lower() if vals and len(vals) > 2 else ""
             if not cell_val or cell_val in ("-", "[ - ]"):
                 self.tree.configure(cursor="arrow")
-            elif col == "#6":
-                if "local" in status_val:
-                    self.tree.configure(cursor="arrow")
-                else:
-                    self.tree.configure(cursor="hand2")
-            elif col == "#7":
-                if "dropbox" in status_val or "online" in status_val:
-                    self.tree.configure(cursor="arrow")
-                else:
-                    self.tree.configure(cursor="hand2")
-            elif col in ("#8", "#9"):
+            elif col in ("#6", "#7", "#8", "#9"):
                 self.tree.configure(cursor="hand2")
             else:
                 self.tree.configure(cursor="arrow")

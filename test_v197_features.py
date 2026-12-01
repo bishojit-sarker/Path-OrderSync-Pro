@@ -6,14 +6,14 @@ import app
 
 class TestV197Features(unittest.TestCase):
     def test_version_bump(self):
-        self.assertEqual(app.CURRENT_VERSION, "v1.9.11")
+        self.assertEqual(app.CURRENT_VERSION, "v1.9.12")
 
     def test_palette_and_font_colors(self):
         light = app.BRAND_THEMES["light"]
-        self.assertEqual(light["tree_select"], "#AFA8F1")
+        self.assertEqual(light["tree_select"], "#F5F4FD")
         self.assertEqual(light["tree_select_fg"], "#1F1D2F")
         for key in ("status_local_bg", "status_sync_bg", "status_cloud_bg", "status_notfound_bg", "status_ftp_bg"):
-            self.assertEqual(light[key], "#F5F4FD")
+            self.assertEqual(light[key], "#FFFFFF")
         for key in ("status_local_fg", "status_sync_fg", "status_cloud_fg", "status_notfound_fg", "status_ftp_fg"):
             self.assertEqual(light[key], "#1F1D2F")
 
