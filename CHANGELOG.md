@@ -2,6 +2,16 @@
 
 All notable changes, bug fixes, and feature additions to **Path OrderSync Pro** are documented here.
 
+## [v2.0.1] - 2026-12-02
+
+### 🎨 Custom Active & Inactive Photoshop Icons from `Icon` Folder:
+- **Custom Photoshop Status Icons:**
+  - Bundled the `Icon` directory into the standalone executable (`Path_OrderSync_Pro.spec`).
+  - **Active (`Local` Status):** Loads `Icon/photoshop-Active.png` (`20x20`).
+  - **Inactive (`Dropbox` Cloud-Only Status):** Loads `Icon/adobe-photoshop-Inactive.png` (`20x20`).
+
+---
+
 ## [v2.0.0] - 2026-12-02
 
 ### 🚀 Unified File Transfer & Completed Headers, Active/Inactive Ps Icons & Fixed What's New:

@@ -107,6 +107,14 @@ def get_app_dir():
 
     return os.path.dirname(os.path.abspath(__file__))
 
+def get_icon_dir():
+    """Resolves the Icon directory (frozen _MEIPASS/Icon or local APP_DIR/Icon)."""
+    if hasattr(sys, "_MEIPASS"):
+        bundled = os.path.join(sys._MEIPASS, "Icon")
+        if os.path.exists(bundled):
+            return bundled
+    return os.path.join(APP_DIR, "Icon")
+
 def get_assets_dir():
 
     # Check bundled _MEIPASS first when frozen
@@ -133,7 +141,7 @@ APP_NAME = "Path OrderSync Pro"
 
 APP_TAGLINE = "Sync Smarter. Work Faster. Better Quality."
 
-CURRENT_VERSION = "v2.0.0"
+CURRENT_VERSION = "v2.0.1"
 
 GITHUB_REPO = "bishojit-sarker/Path-OrderSync-Pro"
 
@@ -4169,7 +4177,7 @@ def fetch_all_releases():
 
     # Only include VERIFIED AVAILABLE releases (active build, local binary, or valid GitHub asset)
 
-    candidate_tags = [CURRENT_VERSION, "v1.2.3", "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
+    candidate_tags = [CURRENT_VERSION, "v2.0.0", "v1.2.3", "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
 
     for t in github_releases:
 
@@ -7145,19 +7153,27 @@ class QCBatchLoaderApp(ctk.CTk):
         return self._explorer_icon_img
 
     def _get_photoshop_icon(self, active=True):
-        """Creates and caches 18x18 Adobe Photoshop 'Ps' PhotoImage icons for Active (Local) and Inactive (Dropbox) states."""
+        """Loads and caches 20x20 Adobe Photoshop Active/Inactive icons from the Icon folder."""
         attr = "_ps_icon_active_img" if active else "_ps_icon_inactive_img"
         if hasattr(self, attr) and getattr(self, attr):
             return getattr(self, attr)
         try:
+            icon_name = "photoshop-Active.png" if active else "adobe-photoshop-Inactive.png"
+            icon_path = os.path.join(get_icon_dir(), icon_name)
+            if os.path.isfile(icon_path):
+                img = Image.open(icon_path).convert("RGBA")
+                resample = Image.Resampling.LANCZOS if hasattr(Image, "Resampling") else Image.LANCZOS
+                img = img.resize((20, 20), resample)
+                tk_img = ImageTk.PhotoImage(img)
+                setattr(self, attr, tk_img)
+                return tk_img
+            # Fallback if Icon file not found
             img = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
             draw = ImageDraw.Draw(img)
             if active:
-                # Active (Local): Blue background, White 'Ps'
                 draw.rounded_rectangle([0, 0, 17, 17], radius=3, fill="#1d4ed8", outline="#1e40af", width=1)
                 txt_fill = "#FFFFFF"
             else:
-                # Inactive (Dropbox): White background, Blue border & Blue 'Ps'
                 draw.rounded_rectangle([0, 0, 17, 17], radius=3, fill="#FFFFFF", outline="#1d4ed8", width=1)
                 txt_fill = "#1d4ed8"
             try:
