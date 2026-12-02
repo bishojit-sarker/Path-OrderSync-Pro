@@ -2,6 +2,16 @@
 
 All notable changes, bug fixes, and feature additions to **Path OrderSync Pro** are documented here.
 
+## [v2.0.9] - 2026-12-02
+
+### 🛠️ Consistent Icon Loading Across Dev & Standalone User Builds:
+- **Multi-Path `get_icon_dir()` Resolution & `assets/Icon` Backup:**
+  - `get_icon_dir()` now checks `_MEIPASS/Icon`, `_MEIPASS/assets/Icon`, `APP_DIR/Icon`, `APP_DIR/assets/Icon`, and script-relative `Icon` so standalone User `.exe` builds always load the exact same custom icons as Development builds.
+- **`ImageFont` Import & Refresh Fallback Fix:**
+  - Added missing `ImageFont` import for Photoshop fallback rendering and replaced `"🔄"` fallback with `"↻"` to avoid missing-glyph boxes.
+
+---
+
 ## [v2.0.8] - 2026-12-02
 
 ### 🎨 Clean Update Dialog Titlebar:

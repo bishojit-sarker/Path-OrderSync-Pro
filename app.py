@@ -97,7 +97,7 @@ from tkinter import ttk, messagebox, filedialog
 
 from datetime import datetime
 
-from PIL import Image, ImageDraw, ImageTk
+from PIL import Image, ImageDraw, ImageFont, ImageTk
 
 def get_app_dir():
 
@@ -108,11 +108,23 @@ def get_app_dir():
     return os.path.dirname(os.path.abspath(__file__))
 
 def get_icon_dir():
-    """Resolves the Icon directory (frozen _MEIPASS/Icon or local APP_DIR/Icon)."""
+    """Resolves the Icon directory reliably across frozen (_MEIPASS) and dev environments."""
+    candidates = []
     if hasattr(sys, "_MEIPASS"):
-        bundled = os.path.join(sys._MEIPASS, "Icon")
-        if os.path.exists(bundled):
-            return bundled
+        candidates.append(os.path.join(sys._MEIPASS, "Icon"))
+        candidates.append(os.path.join(sys._MEIPASS, "assets", "Icon"))
+    candidates.append(os.path.join(APP_DIR, "Icon"))
+    candidates.append(os.path.join(APP_DIR, "assets", "Icon"))
+    try:
+        candidates.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "Icon"))
+    except Exception:
+        pass
+    for cand in candidates:
+        if os.path.isdir(cand) and os.path.isfile(os.path.join(cand, "Settings.png")):
+            return cand
+    for cand in candidates:
+        if os.path.isdir(cand):
+            return cand
     return os.path.join(APP_DIR, "Icon")
 
 def get_assets_dir():
@@ -141,7 +153,7 @@ APP_NAME = "Path OrderSync Pro"
 
 APP_TAGLINE = "Sync Smarter. Work Faster. Better Quality."
 
-CURRENT_VERSION = "v2.0.8"
+CURRENT_VERSION = "v2.0.9"
 
 GITHUB_REPO = "bishojit-sarker/Path-OrderSync-Pro"
 
@@ -4207,7 +4219,7 @@ def fetch_all_releases():
 
     # Only include VERIFIED AVAILABLE releases (active build, local binary, or valid GitHub asset)
 
-    candidate_tags = [CURRENT_VERSION, "v2.0.7", "v2.0.6", "v2.0.5", "v2.0.4", "v2.0.3", "v2.0.2", "v2.0.1", "v2.0.0", "v1.2.3", "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
+    candidate_tags = [CURRENT_VERSION, "v2.0.8", "v2.0.7", "v2.0.6", "v2.0.5", "v2.0.4", "v2.0.3", "v2.0.2", "v2.0.1", "v2.0.0", "v1.2.3", "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
 
     for t in github_releases:
 
@@ -6062,7 +6074,7 @@ class QCBatchLoaderApp(ctk.CTk):
         self._refresh_local_icon = self._load_ctk_icon("Refresh-1.png", size=(15, 15))
         self.refresh_local_btn = ctk.CTkButton(
             self.card_local,
-            text="" if self._refresh_local_icon else "🔄",
+            text="" if self._refresh_local_icon else "↻",
             image=self._refresh_local_icon,
             command=self._scan_local_in_selected_vendors,
             fg_color="transparent",
@@ -10742,7 +10754,7 @@ class QCBatchLoaderApp(ctk.CTk):
         if hasattr(self, "refresh_local_btn") and self.refresh_local_btn.winfo_exists():
             icon1 = getattr(self, "_refresh_local_icon", None)
             try:
-                self.refresh_local_btn.configure(image=icon1, text="" if icon1 else "🔄")
+                self.refresh_local_btn.configure(image=icon1, text="" if icon1 else "↻")
             except Exception:
                 pass
 
