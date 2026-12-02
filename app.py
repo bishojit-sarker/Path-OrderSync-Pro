@@ -141,7 +141,7 @@ APP_NAME = "Path OrderSync Pro"
 
 APP_TAGLINE = "Sync Smarter. Work Faster. Better Quality."
 
-CURRENT_VERSION = "v2.0.5"
+CURRENT_VERSION = "v2.0.6"
 
 GITHUB_REPO = "bishojit-sarker/Path-OrderSync-Pro"
 
@@ -4177,7 +4177,7 @@ def fetch_all_releases():
 
     # Only include VERIFIED AVAILABLE releases (active build, local binary, or valid GitHub asset)
 
-    candidate_tags = [CURRENT_VERSION, "v2.0.4", "v2.0.3", "v2.0.2", "v2.0.1", "v2.0.0", "v1.2.3", "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
+    candidate_tags = [CURRENT_VERSION, "v2.0.5", "v2.0.4", "v2.0.3", "v2.0.2", "v2.0.1", "v2.0.0", "v1.2.3", "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
 
     for t in github_releases:
 
@@ -4258,9 +4258,11 @@ class SettingsDialog(ctk.CTkToplevel):
         t = self.theme
         self.configure(fg_color=t["bg_canvas"])
         # Allow Settings dialog to go behind other Windows applications when user switches windows
+        self.transient(parent)
         self.attributes("-topmost", False)
         self.lift()
         self.deiconify()
+        self.after(120, self._bring_to_front)
         self.protocol("WM_DELETE_WINDOW", self._on_close)
         self.bind("<Destroy>", self._on_destroy_event)
 
@@ -5155,6 +5157,15 @@ del "%~f0"
         if event is None or event.widget == self:
             if getattr(self.parent, "settings_dialog", None) == self:
                 self.parent.settings_dialog = None
+
+    def _bring_to_front(self):
+        try:
+            if self.winfo_exists():
+                self.deiconify()
+                self.lift()
+                self.focus_force()
+        except Exception:
+            pass
 
     def _on_close(self):
         if getattr(self.parent, "settings_dialog", None) == self:
@@ -6450,7 +6461,7 @@ class QCBatchLoaderApp(ctk.CTk):
 
         self.tree.heading("completed", text="Completed", anchor="w")
 
-        self.tree.heading("completed_ps", text="Open In", anchor="center")
+        self.tree.heading("completed_ps", text="Open In", anchor="w")
 
         self.tree.column("#0", width=34, minwidth=34, stretch=False, anchor="center")
 
@@ -6460,19 +6471,19 @@ class QCBatchLoaderApp(ctk.CTk):
 
         self.tree.column("status", width=84, minwidth=70, stretch=True, anchor="w")
 
-        self.tree.column("files", width=76, minwidth=64, stretch=True, anchor="w")
+        self.tree.column("files", width=74, minwidth=64, stretch=True, anchor="w")
 
-        self.tree.column("size", width=125, minwidth=105, stretch=True, anchor="w")
+        self.tree.column("size", width=155, minwidth=130, stretch=True, anchor="w")
 
-        self.tree.column("make_local", width=66, minwidth=50, stretch=True, anchor="w")
+        self.tree.column("make_local", width=66, minwidth=54, stretch=True, anchor="w")
 
-        self.tree.column("make_online", width=70, minwidth=54, stretch=True, anchor="w")
+        self.tree.column("make_online", width=68, minwidth=54, stretch=True, anchor="w")
 
-        self.tree.column("original", width=92, minwidth=72, stretch=True, anchor="w")
+        self.tree.column("original", width=82, minwidth=68, stretch=True, anchor="w")
 
-        self.tree.column("completed", width=92, minwidth=72, stretch=True, anchor="w")
+        self.tree.column("completed", width=78, minwidth=68, stretch=True, anchor="w")
 
-        self.tree.column("completed_ps", width=68, minwidth=56, stretch=True, anchor="center")
+        self.tree.column("completed_ps", width=60, minwidth=52, stretch=True, anchor="w")
 
         # Status Tags configuration
 
@@ -7545,7 +7556,7 @@ class QCBatchLoaderApp(ctk.CTk):
                         compound="left",
                         bg=row_bg,
                         fg=t["text_main"],
-                        font=("Segoe UI", 9, "bold"),
+                        font=("Segoe UI", 9),
                         cursor="hand2"
                     )
                 else:
@@ -7555,7 +7566,7 @@ class QCBatchLoaderApp(ctk.CTk):
                         compound="none",
                         bg=row_bg,
                         fg=t["text_main"] if orig_clickable else dim_fg,
-                        font=("Segoe UI", 9, "bold") if orig_clickable else font_dim,
+                        font=("Segoe UI", 9) if orig_clickable else font_dim,
                         cursor="hand2" if orig_clickable else "arrow"
                     )
                 lbl_orig.place(x=box_orig[0], y=box_orig[1], width=box_orig[2], height=cell_h)
@@ -7580,7 +7591,7 @@ class QCBatchLoaderApp(ctk.CTk):
                         compound="left",
                         bg=row_bg,
                         fg=t["text_main"],
-                        font=("Segoe UI", 9, "bold"),
+                        font=("Segoe UI", 9),
                         cursor="hand2"
                     )
                 else:
@@ -7590,7 +7601,7 @@ class QCBatchLoaderApp(ctk.CTk):
                         compound="none",
                         bg=row_bg,
                         fg=t["text_main"] if comp_clickable else dim_fg,
-                        font=("Segoe UI", 9, "bold") if comp_clickable else font_dim,
+                        font=("Segoe UI", 9) if comp_clickable else font_dim,
                         cursor="hand2" if comp_clickable else "arrow"
                     )
                 lbl_comp.place(x=box_comp[0], y=box_comp[1], width=box_comp[2], height=cell_h)
@@ -7603,7 +7614,7 @@ class QCBatchLoaderApp(ctk.CTk):
                 k_ps = f"{iid}_completed_ps"
                 active_keys.add(k_ps)
                 if k_ps not in self._action_cell_overlays or not self._action_cell_overlays[k_ps].winfo_exists():
-                    lbl_ps = tk.Label(self.tree, anchor="center", bd=0, highlightthickness=0, padx=0, pady=0)
+                    lbl_ps = tk.Label(self.tree, anchor="w", bd=0, highlightthickness=0, padx=6, pady=0)
                     lbl_ps.bind("<Button-1>", lambda e, r=iid: self._on_ps_cell_click(r))
                     lbl_ps.bind("<MouseWheel>", lambda e: self.tree.event_generate("<MouseWheel>", delta=e.delta, x=e.x, y=e.y))
                     self._action_cell_overlays[k_ps] = lbl_ps
@@ -10688,7 +10699,7 @@ class QCBatchLoaderApp(ctk.CTk):
             if count > 0:
                 self.leftover_btn.configure(
                     text=f"History ({count})",
-                    text_color=t["danger"]
+                    text_color=t["text_main"]
                 )
             else:
                 self.leftover_btn.configure(

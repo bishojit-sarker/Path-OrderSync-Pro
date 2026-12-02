@@ -2,6 +2,18 @@
 
 All notable changes, bug fixes, and feature additions to **Path OrderSync Pro** are documented here.
 
+## [v2.0.6] - 2026-12-02
+
+### 🎨 UI Alignment, Settings Focus & Typography Polish:
+- **History Button Text Color:** Set `History` button text color to `text_main` (black/dark in light theme) even when tracked items exist.
+- **Settings Popup Immediate Foreground Focus:** Added `transient(parent)` and deferred `_bring_to_front()` in `SettingsDialog` so clicking `Settings` brings the dialog directly in front on the first click.
+- **Regular Font for `Original` & `Completed`:** Changed `Open` text in `Original` and `Completed` columns from bold to regular (`Segoe UI`, 9).
+- **Balanced Column Widths & Left-Aligned `Open In`:**
+  - Widened `File Size` (`width=155`) for breathing room before `Download`, tightened `Original` (`82`), `Completed` (`78`), and `Open In` (`60`).
+  - Left-aligned `Open In` heading and Photoshop icon (`anchor="w"`, `padx=6`).
+
+---
+
 ## [v2.0.5] - 2026-12-02
 
 ### 🎨 Individual Action Headings, Open In Column & Swapped Header Icons:
