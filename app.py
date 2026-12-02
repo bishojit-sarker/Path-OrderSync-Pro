@@ -141,7 +141,7 @@ APP_NAME = "Path OrderSync Pro"
 
 APP_TAGLINE = "Sync Smarter. Work Faster. Better Quality."
 
-CURRENT_VERSION = "v2.0.7"
+CURRENT_VERSION = "v2.0.8"
 
 GITHUB_REPO = "bishojit-sarker/Path-OrderSync-Pro"
 
@@ -689,7 +689,7 @@ class UpdateDialog(tk.Toplevel):
 
         self.auto_start = auto_start
 
-        self.title(f"🚀 Update Available: {latest_tag}")
+        self.title(f"Update Available: {latest_tag}")
 
         self.theme = getattr(parent, "theme", BRAND_THEMES["light"])
         self.theme_name = getattr(parent, "theme_name", "light")
@@ -699,6 +699,17 @@ class UpdateDialog(tk.Toplevel):
         self.configure(bg=self.theme["bg_canvas"])
         self.transient(parent)
         self.grab_set()
+
+        # Hide titlebar icon cleanly using a 16x16 transparent .ico
+        try:
+            import tempfile
+            blank_ico = os.path.join(tempfile.gettempdir(), "_posp_blank_title.ico")
+            if not os.path.exists(blank_ico):
+                Image.new("RGBA", (16, 16), (0, 0, 0, 0)).save(blank_ico, format="ICO")
+            self.iconbitmap(blank_ico)
+            self.after(40, lambda p=blank_ico: self.iconbitmap(p) if self.winfo_exists() else None)
+        except Exception:
+            pass
 
         try:
             x = parent.winfo_x() + (parent.winfo_width() // 2) - 350
@@ -4196,7 +4207,7 @@ def fetch_all_releases():
 
     # Only include VERIFIED AVAILABLE releases (active build, local binary, or valid GitHub asset)
 
-    candidate_tags = [CURRENT_VERSION, "v2.0.6", "v2.0.5", "v2.0.4", "v2.0.3", "v2.0.2", "v2.0.1", "v2.0.0", "v1.2.3", "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
+    candidate_tags = [CURRENT_VERSION, "v2.0.7", "v2.0.6", "v2.0.5", "v2.0.4", "v2.0.3", "v2.0.2", "v2.0.1", "v2.0.0", "v1.2.3", "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
 
     for t in github_releases:
 

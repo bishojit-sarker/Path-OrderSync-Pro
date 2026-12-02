@@ -2,6 +2,13 @@
 
 All notable changes, bug fixes, and feature additions to **Path OrderSync Pro** are documented here.
 
+## [v2.0.8] - 2026-12-02
+
+### 🎨 Clean Update Dialog Titlebar:
+- **Removed Update Dialog Titlebar Icon:** Removed the default window icon and leading rocket emoji from the `Update Available` dialog titlebar.
+
+---
+
 ## [v2.0.7] - 2026-12-02
 
 ### 🎨 Animated Refresh Icon, Unified Folder Icon & Dialog Icons:
