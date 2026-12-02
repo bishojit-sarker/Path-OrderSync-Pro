@@ -2,6 +2,24 @@
 
 All notable changes, bug fixes, and feature additions to **Path OrderSync Pro** are documented here.
 
+## [v2.0.0] - 2026-12-02
+
+### 🚀 Unified File Transfer & Completed Headers, Active/Inactive Ps Icons & Fixed What's New:
+- **Version `v2.0.0` & Update Check Fix:**
+  - Upgraded to `v2.0.0` (clean `vX.Y.Z` format) and fixed `check_for_updates` so Development builds do not falsely trigger backdated `v1.9.11` update alerts from the `main` branch.
+- **Compact Columns & Spanning `File Transfer` / `Completed` Headers:**
+  - Reduced excess blank space in `Order ID`, `Status`, `Files`, and `File Size` columns.
+  - Combined `Make Local` & `Make Cloud` under one centered **`File Transfer`** heading.
+  - Fixed the **`Completed`** heading clipping (`Compl`) by spanning it cleanly over the Explorer & Photoshop icon columns.
+- **Golden `#f6ce4c` Explorer Icon & Active/Inactive Photoshop (`Ps`) Icon:**
+  - Rendered the Completed Explorer folder icon in **`#f6ce4c`**.
+  - **Dropbox (Cloud-Only) State:** Photoshop icon is Inactive (White background, Blue `Ps` text, arrow cursor).
+  - **Local State:** Photoshop icon is Active (Blue background, White `Ps` text, hand2 cursor, 1-click open in Adobe Photoshop).
+- **Fixed `What's New` Dialog:**
+  - Removed the sparkle icon from the banner and fixed a Tkinter font-size error (`9.5` -> `9`) so formatted release notes render cleanly.
+
+---
+
 ## [v1.2.3] - 2026-12-02
 
 ### 🎨 Dual Completed Icon Columns (Explorer + Direct Photoshop) & Clean Version Format:

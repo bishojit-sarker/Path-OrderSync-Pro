@@ -133,7 +133,7 @@ APP_NAME = "Path OrderSync Pro"
 
 APP_TAGLINE = "Sync Smarter. Work Faster. Better Quality."
 
-CURRENT_VERSION = "v1.2.3"
+CURRENT_VERSION = "v2.0.0"
 
 GITHUB_REPO = "bishojit-sarker/Path-OrderSync-Pro"
 
@@ -995,8 +995,6 @@ class WhatsNewDialog(tk.Toplevel):
         title_box = tk.Frame(header, bg=t["bg_card"])
         title_box.pack(fill="x", padx=14, pady=12)
 
-        tk.Label(title_box, text="✨", font=("Segoe UI", 22), bg=t["bg_card"], fg=t["accent"]).pack(side="left", padx=(0, 10))
-
         t_lbl = tk.Label(title_box, text=f"Welcome to Path OrderSync Pro {self.version}!", font=("Segoe UI", 12, "bold"), bg=t["bg_card"], fg=t["text_main"])
         t_lbl.pack(anchor="w")
 
@@ -1057,10 +1055,10 @@ class WhatsNewDialog(tk.Toplevel):
         txt.tag_configure("h_section", font=("Segoe UI", 11, "bold"), foreground=t["primary"] if is_light else t["secondary"], spacing1=6, spacing3=8)
         txt.tag_configure("bullet_lead", font=("Segoe UI", 10, "bold"), foreground=t["text_main"], lmargin1=8, lmargin2=22, spacing1=6, spacing3=2)
         txt.tag_configure("bullet_body", font=("Segoe UI", 10), foreground=t["text_main"], lmargin1=8, lmargin2=22, spacing1=2, spacing3=2)
-        txt.tag_configure("sub_bullet", font=("Segoe UI", 9.5), foreground=t["text_muted"], lmargin1=24, lmargin2=38, spacing1=2, spacing3=3)
+        txt.tag_configure("sub_bullet", font=("Segoe UI", 9), foreground=t["text_muted"], lmargin1=24, lmargin2=38, spacing1=2, spacing3=3)
         txt.tag_configure("bold", font=("Segoe UI", 10, "bold"), foreground=t["text_main"])
-        txt.tag_configure("sub_bold", font=("Segoe UI", 9.5, "bold"), foreground=t["text_main"])
-        txt.tag_configure("code", font=("Consolas", 9.5, "bold"), foreground=t["primary"] if is_light else "#7bb5ef", background="#F1F5F9" if is_light else "#1e293b")
+        txt.tag_configure("sub_bold", font=("Segoe UI", 9, "bold"), foreground=t["text_main"])
+        txt.tag_configure("code", font=("Consolas", 9, "bold"), foreground=t["primary"] if is_light else "#7bb5ef", background="#F1F5F9" if is_light else "#1e293b")
 
         def _insert_inline(text_str, base_tag, bold_tag="bold"):
             # Parse inline **bold** and `code` spans cleanly without leaving raw markdown symbols
@@ -1156,8 +1154,8 @@ def check_for_updates(parent=None, silent=True):
 
             latest_ver = parse_version_tuple(latest_tag) if latest_tag else (0, 0, 0)
 
-            # Fallback: If /releases/latest does not have a newer version or executable asset, check raw main branch
-            if latest_ver <= cur_ver or not download_url:
+            # Fallback: Only check raw main branch if /releases/latest failed to return a valid release asset
+            if not latest_tag or not download_url:
 
                 try:
 
@@ -4171,7 +4169,7 @@ def fetch_all_releases():
 
     # Only include VERIFIED AVAILABLE releases (active build, local binary, or valid GitHub asset)
 
-    candidate_tags = [CURRENT_VERSION, "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
+    candidate_tags = [CURRENT_VERSION, "v1.2.3", "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
 
     for t in github_releases:
 
@@ -6409,37 +6407,37 @@ class QCBatchLoaderApp(ctk.CTk):
 
         self.tree.heading("size", text="File Size (0 B)", anchor="w")
 
-        self.tree.heading("make_local", text="Make Local (0)", anchor="w")
+        self.tree.heading("make_local", text="", anchor="w")
 
-        self.tree.heading("make_online", text="Make Cloud (0)", anchor="w")
+        self.tree.heading("make_online", text="", anchor="w")
 
         self.tree.heading("original", text="Original", anchor="w")
 
-        self.tree.heading("completed", text="Completed", anchor="e")
+        self.tree.heading("completed", text="", anchor="center")
 
-        self.tree.heading("completed_ps", text="", anchor="w")
+        self.tree.heading("completed_ps", text="", anchor="center")
 
-        self.tree.column("#0", width=38, minwidth=38, stretch=False, anchor="center")
+        self.tree.column("#0", width=34, minwidth=34, stretch=False, anchor="center")
 
-        self.tree.column("order_id", width=110, minwidth=85, stretch=True, anchor="w")
+        self.tree.column("order_id", width=84, minwidth=72, stretch=True, anchor="w")
 
         self.tree.column("vendor", width=105, minwidth=80, stretch=True, anchor="w")
 
-        self.tree.column("status", width=80, minwidth=65, stretch=True, anchor="w")
+        self.tree.column("status", width=72, minwidth=62, stretch=True, anchor="w")
 
-        self.tree.column("files", width=85, minwidth=70, stretch=True, anchor="w")
+        self.tree.column("files", width=74, minwidth=62, stretch=True, anchor="w")
 
-        self.tree.column("size", width=140, minwidth=115, stretch=True, anchor="w")
+        self.tree.column("size", width=120, minwidth=105, stretch=True, anchor="w")
 
-        self.tree.column("make_local", width=100, minwidth=80, stretch=True, anchor="w")
+        self.tree.column("make_local", width=52, minwidth=46, stretch=False, anchor="w")
 
-        self.tree.column("make_online", width=105, minwidth=85, stretch=True, anchor="w")
+        self.tree.column("make_online", width=54, minwidth=48, stretch=False, anchor="w")
 
-        self.tree.column("original", width=75, minwidth=60, stretch=True, anchor="w")
+        self.tree.column("original", width=74, minwidth=60, stretch=True, anchor="w")
 
-        self.tree.column("completed", width=46, minwidth=40, stretch=False, anchor="center")
+        self.tree.column("completed", width=48, minwidth=42, stretch=False, anchor="center")
 
-        self.tree.column("completed_ps", width=44, minwidth=38, stretch=False, anchor="center")
+        self.tree.column("completed_ps", width=46, minwidth=40, stretch=False, anchor="center")
 
         # Status Tags configuration
 
@@ -6470,6 +6468,7 @@ class QCBatchLoaderApp(ctk.CTk):
         self.tree.bind("<MouseWheel>", lambda e: self.after_idle(self._update_all_tree_overlays), add="+")
         self.tree.bind("<Configure>", lambda e: self.after_idle(self._update_all_tree_overlays), add="+")
         self.tree.bind("<<TreeviewSelect>>", lambda e: self.after_idle(self._update_action_cell_overlays), add="+")
+        self.after(60, self._update_column_group_headers)
 
         # Tree Bindings
 
@@ -7106,6 +7105,20 @@ class QCBatchLoaderApp(ctk.CTk):
         else:
             self.tree.selection_set(item_id)
 
+    def _on_ps_cell_click(self, item_id):
+        if not hasattr(self, "tree") or not self.tree.exists(item_id):
+            return
+        vals = self.tree.item(item_id, "values")
+        val_ps = str(vals[9]).strip() if vals and len(vals) > 9 else "-"
+        status_lower = str(vals[2]).strip().lower() if vals and len(vals) > 2 else ""
+        if val_ps not in ("-", "[ - ]", "") and "local" in status_lower:
+            self.tree.selection_set(item_id)
+            self._open_order_in_photoshop(item_id)
+        else:
+            self.tree.selection_set(item_id)
+            if val_ps not in ("-", "[ - ]", ""):
+                self.status_var.set("ℹ️ Make order Local first to open directly in Photoshop.")
+
     def _on_cloud_cell_click(self, item_id):
         if not hasattr(self, "tree") or not self.tree.exists(item_id):
             return
@@ -7116,23 +7129,96 @@ class QCBatchLoaderApp(ctk.CTk):
         else:
             self.tree.selection_set(item_id)
 
-    def _get_photoshop_icon(self):
-        """Creates and caches an 18x18 Adobe Photoshop 'Ps' PhotoImage icon."""
-        if hasattr(self, "_ps_icon_img") and self._ps_icon_img:
-            return self._ps_icon_img
+    def _get_explorer_icon(self):
+        """Creates and caches an 18x18 golden #f6ce4c Windows Explorer folder PhotoImage icon."""
+        if hasattr(self, "_explorer_icon_img") and self._explorer_icon_img:
+            return self._explorer_icon_img
         try:
             img = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
             draw = ImageDraw.Draw(img)
-            draw.rounded_rectangle([0, 0, 17, 17], radius=3, fill="#001E36", outline="#31A8FF", width=1)
+            # Folder tab + body in #f6ce4c with subtle #b45309 outline
+            draw.polygon([(1, 4), (7, 4), (9, 6), (16, 6), (16, 15), (1, 15)], fill="#f6ce4c", outline="#b45309")
+            draw.line([(2, 7), (15, 7)], fill="#fde68a", width=1)
+            self._explorer_icon_img = ImageTk.PhotoImage(img)
+        except Exception:
+            self._explorer_icon_img = None
+        return self._explorer_icon_img
+
+    def _get_photoshop_icon(self, active=True):
+        """Creates and caches 18x18 Adobe Photoshop 'Ps' PhotoImage icons for Active (Local) and Inactive (Dropbox) states."""
+        attr = "_ps_icon_active_img" if active else "_ps_icon_inactive_img"
+        if hasattr(self, attr) and getattr(self, attr):
+            return getattr(self, attr)
+        try:
+            img = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
+            draw = ImageDraw.Draw(img)
+            if active:
+                # Active (Local): Blue background, White 'Ps'
+                draw.rounded_rectangle([0, 0, 17, 17], radius=3, fill="#1d4ed8", outline="#1e40af", width=1)
+                txt_fill = "#FFFFFF"
+            else:
+                # Inactive (Dropbox): White background, Blue border & Blue 'Ps'
+                draw.rounded_rectangle([0, 0, 17, 17], radius=3, fill="#FFFFFF", outline="#1d4ed8", width=1)
+                txt_fill = "#1d4ed8"
             try:
                 fnt = ImageFont.truetype("segoeuib.ttf", 10)
             except Exception:
                 fnt = ImageFont.load_default()
-            draw.text((3, 2), "Ps", fill="#31A8FF", font=fnt)
-            self._ps_icon_img = ImageTk.PhotoImage(img)
+            draw.text((3, 2), "Ps", fill=txt_fill, font=fnt)
+            tk_img = ImageTk.PhotoImage(img)
+            setattr(self, attr, tk_img)
         except Exception:
-            self._ps_icon_img = None
-        return self._ps_icon_img
+            setattr(self, attr, None)
+        return getattr(self, attr)
+
+    def _update_column_group_headers(self):
+        """Positions 'File Transfer' over (make_local + make_online) and 'Completed' over (completed + completed_ps)."""
+        if not hasattr(self, "tree") or not self.tree.winfo_exists():
+            return
+        if not hasattr(self, "_col_group_headers"):
+            self._col_group_headers = {}
+
+        t = getattr(self, "theme", BRAND_THEMES.get(getattr(self, "theme_name", "light"), BRAND_THEMES["light"]))
+        is_light = (getattr(self, "theme_name", "light") == "light")
+        hdr_bg = "#F8FAFC" if is_light else "#1E293B"
+        hdr_fg = t.get("text_muted", "#475569")
+
+        children = self.tree.get_children()
+        first_iid = children[0] if children else None
+
+        def _col_span_x_w(c1, c2):
+            if first_iid:
+                b1 = self.tree.bbox(first_iid, c1)
+                b2 = self.tree.bbox(first_iid, c2)
+                if b1 and b2:
+                    return b1[0], (b2[0] + b2[2]) - b1[0]
+            # Fallback using column widths when table is empty
+            cols_order = ("order_id", "vendor", "status", "files", "size", "make_local", "make_online", "original", "completed", "completed_ps")
+            x = int(self.tree.column("#0", "width") or 34)
+            x1, x2 = 0, 0
+            for c in cols_order:
+                cw = int(self.tree.column(c, "width") or 60)
+                if c == c1:
+                    x1 = x
+                if c == c2:
+                    x2 = x + cw
+                x += cw
+            return x1, max(x2 - x1, 40)
+
+        groups = [
+            ("file_transfer", "File Transfer", "make_local", "make_online"),
+            ("completed_grp", "Completed", "completed", "completed_ps"),
+        ]
+        for key, title, c1, c2 in groups:
+            x, w = _col_span_x_w(c1, c2)
+            if w <= 10:
+                continue
+            if key not in self._col_group_headers or not self._col_group_headers[key].winfo_exists():
+                lbl = tk.Label(self.tree, text=title, font=("Segoe UI", 10, "bold"), anchor="center", bd=0, highlightthickness=0)
+                self._col_group_headers[key] = lbl
+            lbl = self._col_group_headers[key]
+            lbl.configure(text=title, bg=hdr_bg, fg=hdr_fg)
+            lbl.place(x=x, y=2, width=w, height=22)
 
     def _update_action_cell_overlays(self, *args):
         """Places lightweight Label overlays over Make Local and Make Cloud cells with active vs. light/muted styling."""
@@ -7334,7 +7420,7 @@ class QCBatchLoaderApp(ctk.CTk):
             )
             lbl_cld.place(x=box_cld[0], y=box_cld[1], width=box_cld[2], height=cell_h)
 
-            # Completed Explorer Icon Overlay (#9) - icon only ("📁" or "-")
+            # Completed Explorer Icon Overlay (#9) - golden #f6ce4c folder icon only (or "-")
             val_comp = str(vals[8]).strip() if len(vals) > 8 else "-"
             comp_clickable = bool(val_comp and val_comp not in ("-", "[ - ]"))
             if box_comp:
@@ -7346,43 +7432,54 @@ class QCBatchLoaderApp(ctk.CTk):
                     lbl_comp.bind("<MouseWheel>", lambda e: self.tree.event_generate("<MouseWheel>", delta=e.delta, x=e.x, y=e.y))
                     self._action_cell_overlays[k_comp] = lbl_comp
                 lbl_comp = self._action_cell_overlays[k_comp]
-                lbl_comp.configure(
-                    text="📁" if comp_clickable else "-",
-                    bg=row_bg,
-                    fg=("#1F1D2F" if is_light else t["text_main"]) if comp_clickable else dim_fg,
-                    font=("Segoe UI", 11) if comp_clickable else font_dim,
-                    cursor="hand2" if comp_clickable else "arrow"
-                )
-                lbl_comp.place(x=box_comp[0], y=box_comp[1], width=box_comp[2], height=cell_h)
-
-            # Completed Photoshop Icon Overlay (#10) - Ps icon only (or "-")
-            val_ps = str(vals[9]).strip() if len(vals) > 9 else "-"
-            ps_clickable = bool(val_ps and val_ps not in ("-", "[ - ]"))
-            if box_ps:
-                k_ps = f"{iid}_completed_ps"
-                active_keys.add(k_ps)
-                if k_ps not in self._action_cell_overlays or not self._action_cell_overlays[k_ps].winfo_exists():
-                    lbl_ps = tk.Label(self.tree, anchor="center", bd=0, highlightthickness=0, padx=0, pady=0)
-                    lbl_ps.bind("<Button-1>", lambda e, r=iid: self._open_order_in_photoshop(r) if len(self.tree.item(r, "values")) > 9 and self.tree.item(r, "values")[9] not in ("-", "[ - ]") else self.tree.selection_set(r))
-                    lbl_ps.bind("<MouseWheel>", lambda e: self.tree.event_generate("<MouseWheel>", delta=e.delta, x=e.x, y=e.y))
-                    self._action_cell_overlays[k_ps] = lbl_ps
-                lbl_ps = self._action_cell_overlays[k_ps]
-                ps_icon = self._get_photoshop_icon() if ps_clickable else None
-                if ps_icon:
-                    lbl_ps.configure(
-                        image=ps_icon,
+                exp_icon = self._get_explorer_icon() if comp_clickable else None
+                if exp_icon:
+                    lbl_comp.configure(
+                        image=exp_icon,
                         text="",
                         bg=row_bg,
                         cursor="hand2"
                     )
                 else:
+                    lbl_comp.configure(
+                        image="",
+                        text="📁" if comp_clickable else "-",
+                        bg=row_bg,
+                        fg="#f6ce4c" if comp_clickable else dim_fg,
+                        font=("Segoe UI", 11) if comp_clickable else font_dim,
+                        cursor="hand2" if comp_clickable else "arrow"
+                    )
+                lbl_comp.place(x=box_comp[0], y=box_comp[1], width=box_comp[2], height=cell_h)
+
+            # Completed Photoshop Icon Overlay (#10) - Active (Local: Blue bg, White Ps) vs Inactive (Dropbox: White bg, Blue Ps)
+            val_ps = str(vals[9]).strip() if len(vals) > 9 else "-"
+            ps_present = bool(val_ps and val_ps not in ("-", "[ - ]"))
+            ps_active = ps_present and ("local" in status_lower)
+            if box_ps:
+                k_ps = f"{iid}_completed_ps"
+                active_keys.add(k_ps)
+                if k_ps not in self._action_cell_overlays or not self._action_cell_overlays[k_ps].winfo_exists():
+                    lbl_ps = tk.Label(self.tree, anchor="center", bd=0, highlightthickness=0, padx=0, pady=0)
+                    lbl_ps.bind("<Button-1>", lambda e, r=iid: self._on_ps_cell_click(r))
+                    lbl_ps.bind("<MouseWheel>", lambda e: self.tree.event_generate("<MouseWheel>", delta=e.delta, x=e.x, y=e.y))
+                    self._action_cell_overlays[k_ps] = lbl_ps
+                lbl_ps = self._action_cell_overlays[k_ps]
+                ps_icon = self._get_photoshop_icon(active=ps_active) if ps_present else None
+                if ps_icon:
+                    lbl_ps.configure(
+                        image=ps_icon,
+                        text="",
+                        bg=row_bg,
+                        cursor="hand2" if ps_active else "arrow"
+                    )
+                else:
                     lbl_ps.configure(
                         image="",
-                        text="Ps" if ps_clickable else "-",
+                        text="Ps" if ps_present else "-",
                         bg=row_bg,
-                        fg="#0284c7" if ps_clickable else dim_fg,
-                        font=font_active if ps_clickable else font_dim,
-                        cursor="hand2" if ps_clickable else "arrow"
+                        fg="#1d4ed8" if ps_present else dim_fg,
+                        font=font_active if ps_present else font_dim,
+                        cursor="hand2" if ps_active else "arrow"
                     )
                 lbl_ps.place(x=box_ps[0], y=box_ps[1], width=box_ps[2], height=cell_h)
 
@@ -7439,6 +7536,8 @@ class QCBatchLoaderApp(ctk.CTk):
                 except Exception:
                     pass
                 self._row_separators.pop(k, None)
+
+        self._update_column_group_headers()
 
     def _clear_action_cell_overlays(self):
         """Hides and destroys all action cell overlays and row separators."""
@@ -7535,12 +7634,8 @@ class QCBatchLoaderApp(ctk.CTk):
             return "break"
 
         elif col == "#10":
-            # Column 10: 'Completed' Photoshop icon
-            vals = self.tree.item(row_id, "values")
-            btn_text = vals[9] if len(vals) > 9 else ""
-            if btn_text and btn_text not in ("-", "[ - ]"):
-                self.tree.selection_set(row_id)
-                self._open_order_in_photoshop(row_id)
+            # Column 10: 'Completed' Photoshop icon (active when Local)
+            self._on_ps_cell_click(row_id)
             return "break"
 
         else:
@@ -8248,8 +8343,8 @@ class QCBatchLoaderApp(ctk.CTk):
         try:
             self.tree.heading("files", text=f"Files ({tot_files})")
             self.tree.heading("size", text=f"File Size ({tot_sz_str})")
-            self.tree.heading("make_local", text=f"Make Local ({loc_cnt})")
-            self.tree.heading("make_online", text=f"Make Cloud ({cloud_cnt})")
+            self.tree.heading("make_local", text="")
+            self.tree.heading("make_online", text="")
         except Exception:
             pass
         self._update_action_cell_overlays()
@@ -8338,8 +8433,11 @@ class QCBatchLoaderApp(ctk.CTk):
             col_map = {"#6": 5, "#7": 6, "#8": 7, "#9": 8, "#10": 9}
             idx = col_map.get(col, -1)
             cell_val = str(vals[idx]).strip() if vals and len(vals) > idx else ""
+            status_val = str(vals[2]).strip().lower() if vals and len(vals) > 2 else ""
             if not cell_val or cell_val in ("-", "[ - ]"):
                 self.tree.configure(cursor="arrow")
+            elif col == "#10":
+                self.tree.configure(cursor="hand2" if "local" in status_val else "arrow")
             else:
                 self.tree.configure(cursor="hand2")
         else:
