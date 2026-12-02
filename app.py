@@ -141,7 +141,7 @@ APP_NAME = "Path OrderSync Pro"
 
 APP_TAGLINE = "Sync Smarter. Work Faster. Better Quality."
 
-CURRENT_VERSION = "v2.0.4"
+CURRENT_VERSION = "v2.0.5"
 
 GITHUB_REPO = "bishojit-sarker/Path-OrderSync-Pro"
 
@@ -4177,7 +4177,7 @@ def fetch_all_releases():
 
     # Only include VERIFIED AVAILABLE releases (active build, local binary, or valid GitHub asset)
 
-    candidate_tags = [CURRENT_VERSION, "v2.0.3", "v2.0.2", "v2.0.1", "v2.0.0", "v1.2.3", "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
+    candidate_tags = [CURRENT_VERSION, "v2.0.4", "v2.0.3", "v2.0.2", "v2.0.1", "v2.0.0", "v1.2.3", "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
 
     for t in github_releases:
 
@@ -5963,7 +5963,7 @@ class QCBatchLoaderApp(ctk.CTk):
         # self.notification_btn removed from header per user request (Point 6 cross mark)
         # self.notification_btn.pack(side="right", padx=(0, 6))
 
-        self._history_icon = self._load_ctk_icon("History.png", size=(15, 15))
+        self._history_icon = self._load_ctk_icon("History.png", size=(15, 15)) or self._load_ctk_icon("Hisistory.png", size=(15, 15))
         self.leftover_btn = ctk.CTkButton(
             header_actions,
             text="History",
@@ -6014,9 +6014,11 @@ class QCBatchLoaderApp(ctk.CTk):
         self.local_metric_lbl = ctk.CTkLabel(self.card_local, text="Local QC Orders: 0 (0 B on disk)", text_color=t["success"], font=("Segoe UI", 11, "bold"))
         self.local_metric_lbl.pack(side="left", padx=(12, 6), pady=4)
 
+        self._refresh_local_icon = self._load_ctk_icon("Refresh.png", size=(14, 14))
         self.refresh_local_btn = ctk.CTkButton(
             self.card_local,
-            text="🔄",
+            text="" if self._refresh_local_icon else "🔄",
+            image=self._refresh_local_icon,
             command=self._scan_local_in_selected_vendors,
             fg_color="transparent",
             hover_color=t.get("btn_secondary_hover", "#F1F5F9" if is_light else "#253349"),
@@ -6099,11 +6101,14 @@ class QCBatchLoaderApp(ctk.CTk):
 
         self.card_left_header = card_left_header
 
+        self._toggle_bar_icon = self._load_ctk_icon("Toggle bar.png", size=(15, 15))
         self.btn_toggle_sidebar = ctk.CTkButton(
 
             card_left_header,
 
-            text="◨",
+            text="" if self._toggle_bar_icon else "◨",
+
+            image=self._toggle_bar_icon,
 
             command=self._toggle_drawer,
 
@@ -6437,15 +6442,15 @@ class QCBatchLoaderApp(ctk.CTk):
 
         self.tree.heading("size", text="File Size (0 B)", anchor="w")
 
-        self.tree.heading("make_local", text="", anchor="w")
+        self.tree.heading("make_local", text="Download", anchor="w")
 
-        self.tree.heading("make_online", text="", anchor="w")
+        self.tree.heading("make_online", text="Transfer", anchor="w")
 
         self.tree.heading("original", text="Original", anchor="w")
 
-        self.tree.heading("completed", text="", anchor="center")
+        self.tree.heading("completed", text="Completed", anchor="w")
 
-        self.tree.heading("completed_ps", text="", anchor="center")
+        self.tree.heading("completed_ps", text="Open In", anchor="center")
 
         self.tree.column("#0", width=34, minwidth=34, stretch=False, anchor="center")
 
@@ -6465,9 +6470,9 @@ class QCBatchLoaderApp(ctk.CTk):
 
         self.tree.column("original", width=92, minwidth=72, stretch=True, anchor="w")
 
-        self.tree.column("completed", width=56, minwidth=44, stretch=True, anchor="center")
+        self.tree.column("completed", width=92, minwidth=72, stretch=True, anchor="w")
 
-        self.tree.column("completed_ps", width=56, minwidth=44, stretch=True, anchor="center")
+        self.tree.column("completed_ps", width=68, minwidth=56, stretch=True, anchor="center")
 
         # Status Tags configuration
 
@@ -6723,7 +6728,8 @@ class QCBatchLoaderApp(ctk.CTk):
 
         self.card_left.configure(width=46)
         if hasattr(self, "btn_toggle_sidebar") and self.btn_toggle_sidebar.winfo_exists():
-            self.btn_toggle_sidebar.configure(text="▶")
+            if not getattr(self, "_toggle_bar_icon", None):
+                self.btn_toggle_sidebar.configure(text="▶")
             self.btn_toggle_sidebar.pack_configure(padx=0)
         self.status_var.set("Order IDs sidebar collapsed.")
 
@@ -6731,7 +6737,8 @@ class QCBatchLoaderApp(ctk.CTk):
         self.drawer_open = True
         self.card_left.configure(width=220)
         if hasattr(self, "btn_toggle_sidebar") and self.btn_toggle_sidebar.winfo_exists():
-            self.btn_toggle_sidebar.configure(text="◨")
+            if not getattr(self, "_toggle_bar_icon", None):
+                self.btn_toggle_sidebar.configure(text="◨")
             self.btn_toggle_sidebar.pack_configure(padx=(0, 4))
         if hasattr(self, "paste_title_lbl") and self.paste_title_lbl.winfo_exists():
             self.paste_title_lbl.pack(side="left")
@@ -7181,89 +7188,95 @@ class QCBatchLoaderApp(ctk.CTk):
         cache[key] = None
         return None
 
-    def _get_original_view_icon(self):
-        """Loads and caches 15x15 Icon/view_15505584.png for Original column Open action."""
-        if hasattr(self, "_orig_view_icon_img") and self._orig_view_icon_img is not None:
-            return self._orig_view_icon_img
-        try:
-            icon_path = os.path.join(get_icon_dir(), "view_15505584.png")
-            if os.path.isfile(icon_path):
-                resample = Image.Resampling.LANCZOS if hasattr(Image, "Resampling") else Image.LANCZOS
-                img = Image.open(icon_path).convert("RGBA").resize((15, 15), resample)
-                self._orig_view_icon_img = ImageTk.PhotoImage(img)
-                return self._orig_view_icon_img
-        except Exception:
-            pass
-        self._orig_view_icon_img = None
-        return None
-
-    def _get_explorer_icon_frames(self):
-        """Loads and caches 20x20 animated Folder.gif frames (or falls back to Folder.png)."""
-        if hasattr(self, "_explorer_gif_frames") and self._explorer_gif_frames is not None:
-            return self._explorer_gif_frames
+    def _get_folder_gif_frames(self, key, filenames, size=(18, 18)):
+        """Loads and caches animated GIF (or static image) frames for Original/Completed folder icons."""
+        cache = getattr(self, "_folder_gif_cache", None)
+        if cache is None:
+            cache = {}
+            self._folder_gif_cache = cache
+        if key in cache:
+            return cache[key]
         frames = []
         resample = Image.Resampling.LANCZOS if hasattr(Image, "Resampling") else Image.LANCZOS
-        gif_path = os.path.join(get_icon_dir(), "Folder.gif")
-        if os.path.isfile(gif_path):
+        icon_dir = get_icon_dir()
+        for fname in filenames:
+            fpath = os.path.join(icon_dir, fname)
+            if not os.path.isfile(fpath):
+                continue
             try:
-                from PIL import ImageSequence
-                im = Image.open(gif_path)
-                for fr in ImageSequence.Iterator(im):
-                    rgba = fr.convert("RGBA").resize((20, 20), resample)
-                    frames.append(ImageTk.PhotoImage(rgba))
+                if fname.lower().endswith(".gif"):
+                    from PIL import ImageSequence
+                    im = Image.open(fpath)
+                    for fr in ImageSequence.Iterator(im):
+                        rgba = fr.convert("RGBA").resize(size, resample)
+                        frames.append(ImageTk.PhotoImage(rgba))
+                else:
+                    im = Image.open(fpath).convert("RGBA").resize(size, resample)
+                    frames.append(ImageTk.PhotoImage(im))
+                if frames:
+                    break
             except Exception:
                 frames = []
         if not frames:
-            png_path = os.path.join(get_icon_dir(), "Folder.png")
-            if os.path.isfile(png_path):
-                try:
-                    im = Image.open(png_path).convert("RGBA").resize((20, 20), resample)
-                    frames.append(ImageTk.PhotoImage(im))
-                except Exception:
-                    pass
-        if not frames:
             try:
-                img = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
+                img = Image.new("RGBA", size, (0, 0, 0, 0))
                 draw = ImageDraw.Draw(img)
                 draw.polygon([(1, 4), (7, 4), (9, 6), (16, 6), (16, 15), (1, 15)], fill="#f6ce4c", outline="#b45309")
                 draw.line([(2, 7), (15, 7)], fill="#fde68a", width=1)
                 frames.append(ImageTk.PhotoImage(img))
             except Exception:
                 pass
-        self._explorer_gif_frames = frames
-        self._explorer_gif_idx = 0
+        cache[key] = frames
+        if not hasattr(self, "_folder_gif_idx"):
+            self._folder_gif_idx = {}
+        self._folder_gif_idx[key] = 0
         if len(frames) > 1 and not getattr(self, "_explorer_gif_animating", False):
             self._explorer_gif_animating = True
             self.after(70, self._animate_explorer_icons)
-        return self._explorer_gif_frames
+        return frames
 
     def _animate_explorer_icons(self):
-        """Advances animated Folder.gif frames across visible Completed Explorer icon overlays."""
+        """Advances animated folder GIF frames across visible Original and Completed overlays."""
         try:
             if not hasattr(self, "tree") or not self.tree.winfo_exists():
                 self._explorer_gif_animating = False
                 return
-            frames = getattr(self, "_explorer_gif_frames", None)
-            if not frames or len(frames) <= 1:
-                self._explorer_gif_animating = False
-                return
-            self._explorer_gif_idx = (getattr(self, "_explorer_gif_idx", 0) + 1) % len(frames)
-            frame_img = frames[self._explorer_gif_idx]
+            cache = getattr(self, "_folder_gif_cache", {})
+            idx_map = getattr(self, "_folder_gif_idx", {})
             overlays = getattr(self, "_action_cell_overlays", {})
-            for k, lbl in list(overlays.items()):
-                if k.endswith("_completed") and lbl.winfo_exists() and lbl.winfo_ismapped():
-                    if str(lbl.cget("image")):
-                        lbl.configure(image=frame_img)
-            self.after(70, self._animate_explorer_icons)
+            any_animated = False
+            for key, suffix in (("original", "_original"), ("completed", "_completed")):
+                frames = cache.get(key)
+                if not frames or len(frames) <= 1:
+                    continue
+                any_animated = True
+                idx_map[key] = (idx_map.get(key, 0) + 1) % len(frames)
+                frame_img = frames[idx_map[key]]
+                for k, lbl in list(overlays.items()):
+                    if k.endswith(suffix) and lbl.winfo_exists() and lbl.winfo_ismapped():
+                        if str(lbl.cget("image")):
+                            lbl.configure(image=frame_img)
+            if any_animated:
+                self.after(70, self._animate_explorer_icons)
+            else:
+                self._explorer_gif_animating = False
         except Exception:
             self._explorer_gif_animating = False
 
-    def _get_explorer_icon(self):
-        """Returns the current Folder icon PhotoImage frame (Folder.gif if supported, else Folder.png)."""
-        frames = self._get_explorer_icon_frames()
+    def _get_original_folder_icon(self):
+        """Returns the current Original Folder.gif frame."""
+        frames = self._get_folder_gif_frames("original", ["Original Folder.gif", "Folder.gif", "Folder.png"], size=(18, 18))
         if not frames:
             return None
-        idx = getattr(self, "_explorer_gif_idx", 0) % len(frames)
+        idx = getattr(self, "_folder_gif_idx", {}).get("original", 0) % len(frames)
+        return frames[idx]
+
+    def _get_explorer_icon(self):
+        """Returns the current Completed Folder.gif frame."""
+        frames = self._get_folder_gif_frames("completed", ["Completed Folder.gif", "Folder.gif", "Folder.png"], size=(18, 18))
+        if not frames:
+            return None
+        idx = getattr(self, "_folder_gif_idx", {}).get("completed", 0) % len(frames)
         return frames[idx]
 
     def _get_photoshop_icon(self, active=True):
@@ -7303,53 +7316,13 @@ class QCBatchLoaderApp(ctk.CTk):
         return getattr(self, attr)
 
     def _update_column_group_headers(self):
-        """Positions 'File Transfer' over (make_local + make_online) and 'Completed' over (completed + completed_ps)."""
-        if not hasattr(self, "tree") or not self.tree.winfo_exists():
-            return
-        if not hasattr(self, "_col_group_headers"):
-            self._col_group_headers = {}
-
-        t = getattr(self, "theme", BRAND_THEMES.get(getattr(self, "theme_name", "light"), BRAND_THEMES["light"]))
-        is_light = (getattr(self, "theme_name", "light") == "light")
-        hdr_bg = "#F8FAFC" if is_light else "#1E293B"
-        hdr_fg = t.get("text_muted", "#475569")
-
-        children = self.tree.get_children()
-        first_iid = children[0] if children else None
-
-        def _col_span_x_w(c1, c2):
-            if first_iid:
-                b1 = self.tree.bbox(first_iid, c1)
-                b2 = self.tree.bbox(first_iid, c2)
-                if b1 and b2:
-                    return b1[0], (b2[0] + b2[2]) - b1[0]
-            # Fallback using column widths when table is empty
-            cols_order = ("order_id", "vendor", "status", "files", "size", "make_local", "make_online", "original", "completed", "completed_ps")
-            x = int(self.tree.column("#0", "width") or 34)
-            x1, x2 = 0, 0
-            for c in cols_order:
-                cw = int(self.tree.column(c, "width") or 60)
-                if c == c1:
-                    x1 = x
-                if c == c2:
-                    x2 = x + cw
-                x += cw
-            return x1, max(x2 - x1, 40)
-
-        groups = [
-            ("file_transfer", "File Transfer", "make_local", "make_online"),
-            ("completed_grp", "Completed", "completed", "completed_ps"),
-        ]
-        for key, title, c1, c2 in groups:
-            x, w = _col_span_x_w(c1, c2)
-            if w <= 10:
-                continue
-            if key not in self._col_group_headers or not self._col_group_headers[key].winfo_exists():
-                lbl = tk.Label(self.tree, text=title, font=("Segoe UI", 10, "bold"), anchor="center", bd=0, highlightthickness=0)
-                self._col_group_headers[key] = lbl
-            lbl = self._col_group_headers[key]
-            lbl.configure(text=title, bg=hdr_bg, fg=hdr_fg)
-            lbl.place(x=x + 1, y=2, width=max(w - 3, 10), height=22)
+        """Individual headings are used for Download, Transfer, Original, Completed, and Open In."""
+        if hasattr(self, "_col_group_headers"):
+            for lbl in list(self._col_group_headers.values()):
+                try:
+                    lbl.place_forget()
+                except Exception:
+                    pass
 
     def _update_action_cell_overlays(self, *args):
         """Places lightweight Label overlays over Make Local and Make Cloud cells with active vs. light/muted styling."""
@@ -7564,7 +7537,7 @@ class QCBatchLoaderApp(ctk.CTk):
                     lbl_orig.bind("<MouseWheel>", lambda e: self.tree.event_generate("<MouseWheel>", delta=e.delta, x=e.x, y=e.y))
                     self._action_cell_overlays[k_orig] = lbl_orig
                 lbl_orig = self._action_cell_overlays[k_orig]
-                orig_icon = self._get_original_view_icon() if orig_clickable else None
+                orig_icon = self._get_original_folder_icon() if orig_clickable else None
                 if orig_icon:
                     lbl_orig.configure(
                         image=orig_icon,
@@ -7587,14 +7560,14 @@ class QCBatchLoaderApp(ctk.CTk):
                     )
                 lbl_orig.place(x=box_orig[0], y=box_orig[1], width=box_orig[2], height=cell_h)
 
-            # Completed Explorer Icon Overlay (#9) - golden #f6ce4c folder icon only (or "-")
+            # Completed Explorer Icon Overlay (#9) - Icon/Completed Folder.gif + " Open" (or "-")
             val_comp = str(vals[8]).strip() if len(vals) > 8 else "-"
             comp_clickable = bool(val_comp and val_comp not in ("-", "[ - ]"))
             if box_comp:
                 k_comp = f"{iid}_completed"
                 active_keys.add(k_comp)
                 if k_comp not in self._action_cell_overlays or not self._action_cell_overlays[k_comp].winfo_exists():
-                    lbl_comp = tk.Label(self.tree, anchor="center", bd=0, highlightthickness=0, padx=0, pady=0)
+                    lbl_comp = tk.Label(self.tree, anchor="w", bd=0, highlightthickness=0, padx=4, pady=0)
                     lbl_comp.bind("<Button-1>", lambda e, r=iid: self._open_single_order_folder(r, target="completed") if bool(self.tree.item(r, "values")[8] not in ("-", "[ - ]")) else self.tree.selection_set(r))
                     lbl_comp.bind("<MouseWheel>", lambda e: self.tree.event_generate("<MouseWheel>", delta=e.delta, x=e.x, y=e.y))
                     self._action_cell_overlays[k_comp] = lbl_comp
@@ -7603,17 +7576,21 @@ class QCBatchLoaderApp(ctk.CTk):
                 if exp_icon:
                     lbl_comp.configure(
                         image=exp_icon,
-                        text="",
+                        text=" Open",
+                        compound="left",
                         bg=row_bg,
+                        fg=t["text_main"],
+                        font=("Segoe UI", 9, "bold"),
                         cursor="hand2"
                     )
                 else:
                     lbl_comp.configure(
                         image="",
-                        text="📁" if comp_clickable else "-",
+                        text="📁 Open" if comp_clickable else "-",
+                        compound="none",
                         bg=row_bg,
-                        fg="#f6ce4c" if comp_clickable else dim_fg,
-                        font=("Segoe UI", 11) if comp_clickable else font_dim,
+                        fg=t["text_main"] if comp_clickable else dim_fg,
+                        font=("Segoe UI", 9, "bold") if comp_clickable else font_dim,
                         cursor="hand2" if comp_clickable else "arrow"
                     )
                 lbl_comp.place(x=box_comp[0], y=box_comp[1], width=box_comp[2], height=cell_h)
@@ -7947,7 +7924,7 @@ class QCBatchLoaderApp(ctk.CTk):
             t = self.theme
             is_light = (self.theme_name == "light")
             self.settings_btn.configure(
-                text="⚙ Settings",
+                text="Settings",
                 fg_color="#FFFFFF" if is_light else "#1E293B",
                 hover_color="#F1F5F9" if is_light else "#334155",
                 text_color=t["text_main"],
@@ -8020,7 +7997,7 @@ class QCBatchLoaderApp(ctk.CTk):
             )
 
         if hasattr(self, "settings_btn") and self.settings_btn.winfo_exists():
-            s_text = "⚙ Settings 🔴" if (has_update or has_unread) else "⚙ Settings"
+            s_text = "Settings 🔴" if (has_update or has_unread) else "Settings"
             self.settings_btn.configure(
                 text=s_text,
                 fg_color=btn_bg,
@@ -8335,7 +8312,7 @@ class QCBatchLoaderApp(ctk.CTk):
             )
 
         if hasattr(self, "settings_btn") and self.settings_btn.winfo_exists():
-            self.settings_btn.configure(text="⚙ Settings 🔴")
+            self.settings_btn.configure(text="Settings 🔴")
 
         # 3. Synchronize open SettingsDialog if alive
         if hasattr(self, "settings_dialog") and self.settings_dialog and self.settings_dialog.winfo_exists():
@@ -8523,8 +8500,8 @@ class QCBatchLoaderApp(ctk.CTk):
         try:
             self.tree.heading("files", text=f"Files ({tot_files})")
             self.tree.heading("size", text=f"File Size ({tot_sz_str})")
-            self.tree.heading("make_local", text="")
-            self.tree.heading("make_online", text="")
+            self.tree.heading("make_local", text="Download")
+            self.tree.heading("make_online", text="Transfer")
         except Exception:
             pass
         self._update_action_cell_overlays()

@@ -2,6 +2,21 @@
 
 All notable changes, bug fixes, and feature additions to **Path OrderSync Pro** are documented here.
 
+## [v2.0.5] - 2026-12-02
+
+### 🎨 Individual Action Headings, Open In Column & Swapped Header Icons:
+- **Individual Column Headings (`Download`, `Transfer`, `Original`, `Completed`, `Open In`):**
+  - Restored individual Treeview column headings (removing the spanned `File Transfer` / `Completed` overlays) while keeping all existing row colors, `#E9E8F4` strokes, and `#F5F4FD` selection styling.
+  - Separated `File Transfer` into `Download` (`Make Local`) and `Transfer` (`Make Cloud`).
+  - Added dedicated `Open In` column next to `Completed` for the Photoshop quick-open icon.
+- **Updated `Icon/` Asset Mappings:**
+  - `Original` (`Open`) uses animated `Icon/Original Folder.gif`.
+  - `Completed` (`Open`) uses animated `Icon/Completed Folder.gif`.
+  - `Settings` button duplicate black `⚙` character removed so only `Icon/Settings.png` displays.
+  - `History` button uses `Icon/Hisistory.png` / `History.png`, `Local QC Orders` refresh button uses `Icon/Refresh.png`, and sidebar toggle button uses `Icon/Toggle bar.png`.
+
+---
+
 ## [v2.0.4] - 2026-12-02
 
 ### 🎨 Balanced Action Column Spacing & Custom `Icon/` Assets:
