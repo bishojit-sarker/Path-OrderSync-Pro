@@ -141,7 +141,7 @@ APP_NAME = "Path OrderSync Pro"
 
 APP_TAGLINE = "Sync Smarter. Work Faster. Better Quality."
 
-CURRENT_VERSION = "v2.0.3"
+CURRENT_VERSION = "v2.0.4"
 
 GITHUB_REPO = "bishojit-sarker/Path-OrderSync-Pro"
 
@@ -4177,7 +4177,7 @@ def fetch_all_releases():
 
     # Only include VERIFIED AVAILABLE releases (active build, local binary, or valid GitHub asset)
 
-    candidate_tags = [CURRENT_VERSION, "v2.0.2", "v2.0.1", "v2.0.0", "v1.2.3", "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
+    candidate_tags = [CURRENT_VERSION, "v2.0.3", "v2.0.2", "v2.0.1", "v2.0.0", "v1.2.3", "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
 
     for t in github_releases:
 
@@ -5912,9 +5912,12 @@ class QCBatchLoaderApp(ctk.CTk):
 
         header_actions.pack(side="right")
 
+        self._settings_icon = self._load_ctk_icon("Settings.png", size=(15, 15))
         self.settings_btn = ctk.CTkButton(
             header_actions,
-            text="⚙ Settings",
+            text="Settings",
+            image=self._settings_icon,
+            compound="left",
             command=self._open_settings,
             fg_color=t.get("btn_secondary_bg", "#FFFFFF" if is_light else "#1E293B"),
             hover_color=t.get("btn_secondary_hover", "#F1F5F9" if is_light else "#334155"),
@@ -5922,7 +5925,7 @@ class QCBatchLoaderApp(ctk.CTk):
             border_width=1,
             border_color=t["border"],
             corner_radius=8,
-            width=92,
+            width=96,
             height=32,
             font=("Segoe UI", 10.5, "bold")
         )
@@ -5960,9 +5963,12 @@ class QCBatchLoaderApp(ctk.CTk):
         # self.notification_btn removed from header per user request (Point 6 cross mark)
         # self.notification_btn.pack(side="right", padx=(0, 6))
 
+        self._history_icon = self._load_ctk_icon("History.png", size=(15, 15))
         self.leftover_btn = ctk.CTkButton(
             header_actions,
-            text="🕒 History",
+            text="History",
+            image=self._history_icon,
+            compound="left",
             command=self._open_history_tracker,
             fg_color=t.get("btn_secondary_bg", "#FFFFFF" if is_light else "#1E293B"),
             hover_color=t.get("btn_secondary_hover", "#F1F5F9" if is_light else "#334155"),
@@ -5970,7 +5976,7 @@ class QCBatchLoaderApp(ctk.CTk):
             border_width=1,
             border_color=t["border"],
             corner_radius=8,
-            width=84,
+            width=88,
             height=32,
             font=("Segoe UI", 10.5, "bold")
         )
@@ -6029,7 +6035,14 @@ class QCBatchLoaderApp(ctk.CTk):
         self.search_box = ctk.CTkFrame(strip, fg_color=search_bg_col, corner_radius=10, border_width=1, border_color=search_border_col, height=36)
         self.search_box.pack(side="right", padx=(8, 0), fill="y")
 
-        self.search_icon_lbl = ctk.CTkLabel(self.search_box, text="🔍", text_color=t["text_muted"], font=("Segoe UI", 11))
+        self._search_icon = self._load_ctk_icon("search.png", size=(14, 14))
+        self.search_icon_lbl = ctk.CTkLabel(
+            self.search_box,
+            text="" if self._search_icon else "🔍",
+            image=self._search_icon,
+            text_color=t["text_muted"],
+            font=("Segoe UI", 11)
+        )
         self.search_icon_lbl.pack(side="left", padx=(10, 4))
 
         self.search_entry = ctk.CTkEntry(
@@ -6261,9 +6274,12 @@ class QCBatchLoaderApp(ctk.CTk):
         header_actions_right.pack(side="right")
 
         # Point 7: "Clear Dash" moves to "Local Scan" position (top right outer, tight icon gap)
+        self._clean_dash_icon = self._load_ctk_icon("Clean Dash.png", size=(15, 15))
         self.btn_clean_dashboard = ctk.CTkButton(
             header_actions_right,
-            text="🗑 Clean Dash",
+            text="Clean Dash",
+            image=self._clean_dash_icon,
+            compound="left",
             command=self._clean_dashboard,
             fg_color=t.get("btn_secondary_bg", "#FFFFFF" if is_light else "#1E293B"),
             hover_color="#FEE2E2" if is_light else "#334155",
@@ -6277,9 +6293,12 @@ class QCBatchLoaderApp(ctk.CTk):
         self.btn_clean_dashboard.pack(side="right", padx=(6, 0))
 
         # Point 7: "Local Scan" moves to "Remove" position (top right inner)
+        self._scan_local_icon = self._load_ctk_icon("Scan.png", size=(15, 15))
         self.btn_scan_local = ctk.CTkButton(
             header_actions_right,
-            text="🔍 Scan Local",
+            text="Scan Local",
+            image=self._scan_local_icon,
+            compound="left",
             command=self._scan_local_in_selected_vendors,
             fg_color=t.get("btn_secondary_bg", "#FFFFFF" if is_light else "#1E293B"),
             hover_color=t.get("btn_secondary_hover", "#F8FAFC" if is_light else "#334155"),
@@ -6343,9 +6362,12 @@ class QCBatchLoaderApp(ctk.CTk):
         self.total_progress.pack(fill="x")
 
         # Point 7 & Point 2: "Remove" in table footer, same size as Pause & Stop (width=84, height=30, tight icon gap)
+        self._remove_icon = self._load_ctk_icon("Remove.png", size=(15, 15))
         self.btn_remove_selected = ctk.CTkButton(
             footer_row,
-            text="🗑 Remove",
+            text="Remove",
+            image=self._remove_icon,
+            compound="left",
             command=self._remove_selected_from_dashboard,
             fg_color=t["bg_card"],
             hover_color="#FEE2E2" if is_light else "#7F1D1D",
@@ -6353,7 +6375,7 @@ class QCBatchLoaderApp(ctk.CTk):
             border_width=1,
             border_color=t["border"],
             corner_radius=8,
-            width=88,
+            width=94,
             height=32,
             font=("Segoe UI", 10.5, "bold")
         )
@@ -6437,15 +6459,15 @@ class QCBatchLoaderApp(ctk.CTk):
 
         self.tree.column("size", width=125, minwidth=105, stretch=True, anchor="w")
 
-        self.tree.column("make_local", width=54, minwidth=46, stretch=False, anchor="w")
+        self.tree.column("make_local", width=66, minwidth=50, stretch=True, anchor="w")
 
-        self.tree.column("make_online", width=56, minwidth=48, stretch=False, anchor="w")
+        self.tree.column("make_online", width=70, minwidth=54, stretch=True, anchor="w")
 
-        self.tree.column("original", width=76, minwidth=64, stretch=False, anchor="w")
+        self.tree.column("original", width=92, minwidth=72, stretch=True, anchor="w")
 
-        self.tree.column("completed", width=48, minwidth=42, stretch=False, anchor="center")
+        self.tree.column("completed", width=56, minwidth=44, stretch=True, anchor="center")
 
-        self.tree.column("completed_ps", width=46, minwidth=40, stretch=False, anchor="center")
+        self.tree.column("completed_ps", width=56, minwidth=44, stretch=True, anchor="center")
 
         # Status Tags configuration
 
@@ -7137,6 +7159,44 @@ class QCBatchLoaderApp(ctk.CTk):
         else:
             self.tree.selection_set(item_id)
 
+    def _load_ctk_icon(self, filename, size=(16, 16)):
+        """Loads and caches a CTkImage from Icon/<filename> with graceful fallback."""
+        cache = getattr(self, "_ctk_icon_cache", None)
+        if cache is None:
+            cache = {}
+            self._ctk_icon_cache = cache
+        key = (filename, size)
+        if key in cache:
+            return cache[key]
+        try:
+            icon_path = os.path.join(get_icon_dir(), filename)
+            if os.path.isfile(icon_path):
+                resample = Image.Resampling.LANCZOS if hasattr(Image, "Resampling") else Image.LANCZOS
+                img = Image.open(icon_path).convert("RGBA").resize(size, resample)
+                ctk_img = ctk.CTkImage(light_image=img, dark_image=img, size=size)
+                cache[key] = ctk_img
+                return ctk_img
+        except Exception:
+            pass
+        cache[key] = None
+        return None
+
+    def _get_original_view_icon(self):
+        """Loads and caches 15x15 Icon/view_15505584.png for Original column Open action."""
+        if hasattr(self, "_orig_view_icon_img") and self._orig_view_icon_img is not None:
+            return self._orig_view_icon_img
+        try:
+            icon_path = os.path.join(get_icon_dir(), "view_15505584.png")
+            if os.path.isfile(icon_path):
+                resample = Image.Resampling.LANCZOS if hasattr(Image, "Resampling") else Image.LANCZOS
+                img = Image.open(icon_path).convert("RGBA").resize((15, 15), resample)
+                self._orig_view_icon_img = ImageTk.PhotoImage(img)
+                return self._orig_view_icon_img
+        except Exception:
+            pass
+        self._orig_view_icon_img = None
+        return None
+
     def _get_explorer_icon_frames(self):
         """Loads and caches 20x20 animated Folder.gif frames (or falls back to Folder.png)."""
         if hasattr(self, "_explorer_gif_frames") and self._explorer_gif_frames is not None:
@@ -7318,11 +7378,12 @@ class QCBatchLoaderApp(ctk.CTk):
             box_st = self.tree.bbox(iid, "status") or self.tree.bbox(iid, "#3")
             box_loc = self.tree.bbox(iid, "make_local") or self.tree.bbox(iid, "#6")
             box_cld = self.tree.bbox(iid, "make_online") or self.tree.bbox(iid, "#7")
+            box_orig = self.tree.bbox(iid, "original") or self.tree.bbox(iid, "#8")
             box_comp = self.tree.bbox(iid, "completed") or self.tree.bbox(iid, "#9")
             box_ps = self.tree.bbox(iid, "completed_ps") or self.tree.bbox(iid, "#10")
 
             if not box_loc or not box_cld or (tree_h > 20 and box_loc[1] >= tree_h - 4):
-                for col_name in ("status", "make_local", "make_online", "completed", "completed_ps"):
+                for col_name in ("status", "make_local", "make_online", "original", "completed", "completed_ps"):
                     k = f"{iid}_{col_name}"
                     if k in self._action_cell_overlays:
                         try:
@@ -7340,7 +7401,7 @@ class QCBatchLoaderApp(ctk.CTk):
             if tree_h > 20:
                 cell_h = min(cell_h, tree_h - 2 - box_loc[1])
             if cell_h < 6:
-                for col_name in ("status", "make_local", "make_online", "completed", "completed_ps"):
+                for col_name in ("status", "make_local", "make_online", "original", "completed", "completed_ps"):
                     k = f"{iid}_{col_name}"
                     if k in self._action_cell_overlays:
                         try:
@@ -7490,6 +7551,41 @@ class QCBatchLoaderApp(ctk.CTk):
                 padx=4
             )
             lbl_cld.place(x=box_cld[0], y=box_cld[1], width=box_cld[2], height=cell_h)
+
+            # Original (FTP) Open Overlay (#8) - uses Icon/view_15505584.png + " Open"
+            val_orig = str(vals[7]).strip() if len(vals) > 7 else "-"
+            orig_clickable = bool(val_orig and val_orig not in ("-", "[ - ]"))
+            if box_orig:
+                k_orig = f"{iid}_original"
+                active_keys.add(k_orig)
+                if k_orig not in self._action_cell_overlays or not self._action_cell_overlays[k_orig].winfo_exists():
+                    lbl_orig = tk.Label(self.tree, anchor="w", bd=0, highlightthickness=0, padx=4, pady=0)
+                    lbl_orig.bind("<Button-1>", lambda e, r=iid: self._open_single_order_folder(r, target="original") if bool(self.tree.item(r, "values")[7] not in ("-", "[ - ]")) else self.tree.selection_set(r))
+                    lbl_orig.bind("<MouseWheel>", lambda e: self.tree.event_generate("<MouseWheel>", delta=e.delta, x=e.x, y=e.y))
+                    self._action_cell_overlays[k_orig] = lbl_orig
+                lbl_orig = self._action_cell_overlays[k_orig]
+                orig_icon = self._get_original_view_icon() if orig_clickable else None
+                if orig_icon:
+                    lbl_orig.configure(
+                        image=orig_icon,
+                        text=" Open",
+                        compound="left",
+                        bg=row_bg,
+                        fg=t["text_main"],
+                        font=("Segoe UI", 9, "bold"),
+                        cursor="hand2"
+                    )
+                else:
+                    lbl_orig.configure(
+                        image="",
+                        text="📁 Open" if orig_clickable else "-",
+                        compound="none",
+                        bg=row_bg,
+                        fg=t["text_main"] if orig_clickable else dim_fg,
+                        font=("Segoe UI", 9, "bold") if orig_clickable else font_dim,
+                        cursor="hand2" if orig_clickable else "arrow"
+                    )
+                lbl_orig.place(x=box_orig[0], y=box_orig[1], width=box_orig[2], height=cell_h)
 
             # Completed Explorer Icon Overlay (#9) - golden #f6ce4c folder icon only (or "-")
             val_comp = str(vals[8]).strip() if len(vals) > 8 else "-"
@@ -10614,12 +10710,12 @@ class QCBatchLoaderApp(ctk.CTk):
         if hasattr(self, "leftover_btn") and self.leftover_btn.winfo_exists():
             if count > 0:
                 self.leftover_btn.configure(
-                    text=f"🕒 History ({count})",
+                    text=f"History ({count})",
                     text_color=t["danger"]
                 )
             else:
                 self.leftover_btn.configure(
-                    text="🕒 History",
+                    text="History",
                     text_color=t["text_main"]
                 )
 

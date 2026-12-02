@@ -2,6 +2,16 @@
 
 All notable changes, bug fixes, and feature additions to **Path OrderSync Pro** are documented here.
 
+## [v2.0.4] - 2026-12-02
+
+### 🎨 Balanced Action Column Spacing & Custom `Icon/` Assets:
+- **Balanced Spacing for `File Transfer`, `Original`, and `Completed`:**
+  - Enabled proportional stretching (`stretch=True`) and wider base widths across `make_local`, `make_online`, `original`, `completed`, and `completed_ps` so the right-side action columns distribute evenly with breathing room matching the rest of the table.
+- **Custom Icons from `Icon/` Folder:**
+  - Wired `Settings.png` (`Settings`), `History.png` (`History`), `search.png` (Search box), `Clean Dash.png` (`Clean Dash`), `Scan.png` (`Scan Local`), `Remove.png` (`Remove`), and `view_15505584.png` (`Original` `Open` overlay) across the dashboard.
+
+---
+
 ## [v2.0.3] - 2026-12-02
 
 ### 🛠️ Live Column Drag Sync, Protected Minwidth & Folder-Scoped Release Builds:
