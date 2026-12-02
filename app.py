@@ -141,7 +141,7 @@ APP_NAME = "Path OrderSync Pro"
 
 APP_TAGLINE = "Sync Smarter. Work Faster. Better Quality."
 
-CURRENT_VERSION = "v2.0.6"
+CURRENT_VERSION = "v2.0.7"
 
 GITHUB_REPO = "bishojit-sarker/Path-OrderSync-Pro"
 
@@ -3276,7 +3276,7 @@ class HistoryTrackerDialog(tk.Toplevel):
 
         self.parent = parent
 
-        self.title("📜 Pending Orders & History Tracker")
+        self.title("Pending Orders & History Tracker")
 
         self.geometry("960x600")
 
@@ -3289,6 +3289,23 @@ class HistoryTrackerDialog(tk.Toplevel):
         t = self.theme
 
         self.configure(bg=t["bg_canvas"])
+
+        # History icon from Icon/ folder for window & header
+        self._history_win_icon = None
+        self._history_hdr_icon = None
+        try:
+            icon_dir = get_icon_dir()
+            for fname in ("Hisistory.png", "History.png"):
+                fpath = os.path.join(icon_dir, fname)
+                if os.path.isfile(fpath):
+                    resample = Image.Resampling.LANCZOS if hasattr(Image, "Resampling") else Image.LANCZOS
+                    im = Image.open(fpath).convert("RGBA")
+                    self._history_win_icon = ImageTk.PhotoImage(im.resize((32, 32), resample))
+                    self._history_hdr_icon = ImageTk.PhotoImage(im.resize((18, 18), resample))
+                    self.iconphoto(False, self._history_win_icon)
+                    break
+        except Exception:
+            pass
 
         self.transient(parent)
 
@@ -3326,7 +3343,9 @@ class HistoryTrackerDialog(tk.Toplevel):
 
         title_lbl = tk.Label(
             top_frame,
-            text="📜 Pending Orders & History Tracker",
+            text=" Pending Orders & History Tracker" if self._history_hdr_icon else "Pending Orders & History Tracker",
+            image=self._history_hdr_icon if self._history_hdr_icon else "",
+            compound="left",
             font=("Segoe UI", 13, "bold"),
             bg=t["bg_canvas"],
             fg=t["primary"] if self.theme_name == "light" else t["secondary"]
@@ -4177,7 +4196,7 @@ def fetch_all_releases():
 
     # Only include VERIFIED AVAILABLE releases (active build, local binary, or valid GitHub asset)
 
-    candidate_tags = [CURRENT_VERSION, "v2.0.5", "v2.0.4", "v2.0.3", "v2.0.2", "v2.0.1", "v2.0.0", "v1.2.3", "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
+    candidate_tags = [CURRENT_VERSION, "v2.0.6", "v2.0.5", "v2.0.4", "v2.0.3", "v2.0.2", "v2.0.1", "v2.0.0", "v1.2.3", "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
 
     for t in github_releases:
 
@@ -4271,14 +4290,18 @@ class SettingsDialog(ctk.CTkToplevel):
         self._section_labels = []
         self.vendor_expanded = False
 
-        # Gear Icon for Settings window
-        gear_ico = os.path.join(ASSETS_DIR, "gear_icon.ico")
-        if os.path.exists(gear_ico):
-            try:
-                self.iconbitmap(gear_ico)
-                self.after(50, lambda: self.iconbitmap(gear_ico))
-            except Exception:
-                pass
+        # Settings Icon from Icon/Settings.png for Settings window
+        self._settings_win_icon = None
+        try:
+            s_ico_path = os.path.join(get_icon_dir(), "Settings.png")
+            if os.path.isfile(s_ico_path):
+                resample = Image.Resampling.LANCZOS if hasattr(Image, "Resampling") else Image.LANCZOS
+                im = Image.open(s_ico_path).convert("RGBA").resize((32, 32), resample)
+                self._settings_win_icon = ImageTk.PhotoImage(im)
+                self.iconphoto(False, self._settings_win_icon)
+                self.after(250, lambda: self.iconphoto(False, self._settings_win_icon) if self.winfo_exists() else None)
+        except Exception:
+            pass
 
         try:
             x = parent.winfo_x() + (parent.winfo_width() // 2) - 320
@@ -6025,7 +6048,7 @@ class QCBatchLoaderApp(ctk.CTk):
         self.local_metric_lbl = ctk.CTkLabel(self.card_local, text="Local QC Orders: 0 (0 B on disk)", text_color=t["success"], font=("Segoe UI", 11, "bold"))
         self.local_metric_lbl.pack(side="left", padx=(12, 6), pady=4)
 
-        self._refresh_local_icon = self._load_ctk_icon("Refresh.png", size=(14, 14))
+        self._refresh_local_icon = self._load_ctk_icon("Refresh-1.png", size=(15, 15))
         self.refresh_local_btn = ctk.CTkButton(
             self.card_local,
             text="" if self._refresh_local_icon else "🔄",
@@ -6257,28 +6280,28 @@ class QCBatchLoaderApp(ctk.CTk):
         # Action Buttons moved up into card_right_header (Point 7 green marked area)
         self.btn_make_local_all = ctk.CTkButton(
             card_right_header,
-            text="📥 Make Local (Ready for QC)",
+            text="Make Local (Ready for QC)",
             command=self._make_all_local,
             fg_color=t["action_btn_make_local_bg"],
             hover_color=t["primary_hover"],
             text_color=t["action_btn_make_local_fg"],
             corner_radius=8,
             height=34,
-            width=195,
+            width=185,
             font=("Segoe UI", 11, "bold")
         )
         self.btn_make_local_all.pack(side="left", padx=(0, 8))
 
         self.btn_make_online_all = ctk.CTkButton(
             card_right_header,
-            text="☁ Free Up Space (Make Online-Only)",
+            text="Free Up Space (Make Online-Only)",
             command=self._make_all_online,
             fg_color=t["action_btn_free_space_bg"],
             hover_color=t["secondary_hover"],
             text_color=t["action_btn_free_space_fg"],
             corner_radius=8,
             height=34,
-            width=245,
+            width=235,
             font=("Segoe UI", 11, "bold")
         )
         self.btn_make_online_all.pack(side="left")
@@ -7275,16 +7298,16 @@ class QCBatchLoaderApp(ctk.CTk):
             self._explorer_gif_animating = False
 
     def _get_original_folder_icon(self):
-        """Returns the current Original Folder.gif frame."""
-        frames = self._get_folder_gif_frames("original", ["Original Folder.gif", "Folder.gif", "Folder.png"], size=(18, 18))
+        """Returns the current Folder.gif frame for Original column."""
+        frames = self._get_folder_gif_frames("original", ["Folder.gif", "Folder.png"], size=(18, 18))
         if not frames:
             return None
         idx = getattr(self, "_folder_gif_idx", {}).get("original", 0) % len(frames)
         return frames[idx]
 
     def _get_explorer_icon(self):
-        """Returns the current Completed Folder.gif frame."""
-        frames = self._get_folder_gif_frames("completed", ["Completed Folder.gif", "Folder.gif", "Folder.png"], size=(18, 18))
+        """Returns the current Folder.gif frame for Completed column."""
+        frames = self._get_folder_gif_frames("completed", ["Folder.gif", "Folder.png"], size=(18, 18))
         if not frames:
             return None
         idx = getattr(self, "_folder_gif_idx", {}).get("completed", 0) % len(frames)
@@ -9096,9 +9119,11 @@ class QCBatchLoaderApp(ctk.CTk):
 
         finally:
             self._set_controls_running(False)
+            self._stop_refresh_animation()
 
     def _handle_scan_local_error(self, err_msg):
         self._set_controls_running(False)
+        self._stop_refresh_animation()
         self.status_var.set(f"Scan error: {err_msg}")
         messagebox.showerror("Scan Error", f"An error occurred while scanning local orders:\n{err_msg}", parent=self)
 
@@ -10656,6 +10681,60 @@ class QCBatchLoaderApp(ctk.CTk):
 
             WhatsNewDialog(self, CURRENT_VERSION)
 
+    def _start_refresh_animation(self):
+        """Starts animated Icon/Refresh-2.gif on refresh_local_btn while refresh/scan runs."""
+        if not hasattr(self, "refresh_local_btn") or not self.refresh_local_btn.winfo_exists():
+            return
+        frames = getattr(self, "_refresh_anim_frames", None)
+        if frames is None:
+            frames = []
+            try:
+                gif_path = os.path.join(get_icon_dir(), "Refresh-2.gif")
+                if os.path.isfile(gif_path):
+                    from PIL import ImageSequence
+                    resample = Image.Resampling.LANCZOS if hasattr(Image, "Resampling") else Image.LANCZOS
+                    im = Image.open(gif_path)
+                    for fr in ImageSequence.Iterator(im):
+                        rgba = fr.convert("RGBA").resize((15, 15), resample)
+                        frames.append(ctk.CTkImage(light_image=rgba, dark_image=rgba, size=(15, 15)))
+            except Exception:
+                frames = []
+            self._refresh_anim_frames = frames
+        self._refresh_animating = True
+        self._refresh_anim_idx = 0
+        if frames:
+            self.refresh_local_btn.configure(image=frames[0], text="")
+            if len(frames) > 1:
+                self.after(60, self._animate_refresh_btn)
+
+    def _animate_refresh_btn(self):
+        if not getattr(self, "_refresh_animating", False):
+            return
+        if not hasattr(self, "refresh_local_btn") or not self.refresh_local_btn.winfo_exists():
+            self._refresh_animating = False
+            return
+        frames = getattr(self, "_refresh_anim_frames", None)
+        if not frames:
+            self._refresh_animating = False
+            return
+        self._refresh_anim_idx = (getattr(self, "_refresh_anim_idx", 0) + 1) % len(frames)
+        try:
+            self.refresh_local_btn.configure(image=frames[self._refresh_anim_idx], text="")
+        except Exception:
+            self._refresh_animating = False
+            return
+        self.after(60, self._animate_refresh_btn)
+
+    def _stop_refresh_animation(self):
+        """Stops refresh animation and restores static Icon/Refresh-1.png."""
+        self._refresh_animating = False
+        if hasattr(self, "refresh_local_btn") and self.refresh_local_btn.winfo_exists():
+            icon1 = getattr(self, "_refresh_local_icon", None)
+            try:
+                self.refresh_local_btn.configure(image=icon1, text="" if icon1 else "🔄")
+            except Exception:
+                pass
+
     def _scan_local_in_selected_vendors(self):
 
         if self.is_running:
@@ -10681,6 +10760,7 @@ class QCBatchLoaderApp(ctk.CTk):
             return
 
         self._set_controls_running(True)
+        self._start_refresh_animation()
         self.status_var.set(f"Scanning local orders across {len(target_vendors)} vendor(s)...")
         threading.Thread(target=self._thread_scan_local_orders, args=(base_path, target_vendors), daemon=True).start()
 

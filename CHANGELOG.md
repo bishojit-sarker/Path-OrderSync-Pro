@@ -2,6 +2,16 @@
 
 All notable changes, bug fixes, and feature additions to **Path OrderSync Pro** are documented here.
 
+## [v2.0.7] - 2026-12-02
+
+### 🎨 Animated Refresh Icon, Unified Folder Icon & Dialog Icons:
+- **Cleaner Action Buttons:** Removed leading emojis from `Make Local (Ready for QC)` and `Free Up Space (Make Online-Only)`.
+- **Animated Refresh Button (`Refresh-1.png` → `Refresh-2.gif`):** Shows `Icon/Refresh-1.png` at rest and animates `Icon/Refresh-2.gif` while scanning/refreshing local orders until completion.
+- **Unified `Folder.gif` Icon:** Both `Original` and `Completed` columns now use `Icon/Folder.gif`.
+- **Settings & History Dialog Window Icons:** `SettingsDialog` now uses `Icon/Settings.png`, and `HistoryTrackerDialog` uses `Icon/Hisistory.png` for both the window icon and header title.
+
+---
+
 ## [v2.0.6] - 2026-12-02
 
 ### 🎨 UI Alignment, Settings Focus & Typography Polish:
