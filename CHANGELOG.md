@@ -2,6 +2,17 @@
 
 All notable changes, bug fixes, and feature additions to **Path OrderSync Pro** are documented here.
 
+## [v2.0.2] - 2026-12-02
+
+### 🎨 Animated Folder.gif & Opacity-Based Photoshop Icons:
+- **Animated `Folder.gif` Explorer Icon (with `Folder.png` Fallback):**
+  - Replaced the Completed Explorer folder icon with `Icon/Folder.gif` (21-frame smooth animation) and automatic fallback to `Icon/Folder.png`.
+- **Opacity-Based Photoshop Icon (`Icon/photoshop.png`):**
+  - **Active (`Local` Status):** Renders `Icon/photoshop.png` at **100% opacity**.
+  - **Inactive (`Dropbox` Cloud-Only Status):** Renders `Icon/photoshop.png` at **40% opacity**.
+
+---
+
 ## [v2.0.1] - 2026-12-02
 
 ### 🎨 Custom Active & Inactive Photoshop Icons from `Icon` Folder:

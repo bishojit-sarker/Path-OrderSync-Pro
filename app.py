@@ -141,7 +141,7 @@ APP_NAME = "Path OrderSync Pro"
 
 APP_TAGLINE = "Sync Smarter. Work Faster. Better Quality."
 
-CURRENT_VERSION = "v2.0.1"
+CURRENT_VERSION = "v2.0.2"
 
 GITHUB_REPO = "bishojit-sarker/Path-OrderSync-Pro"
 
@@ -4177,7 +4177,7 @@ def fetch_all_releases():
 
     # Only include VERIFIED AVAILABLE releases (active build, local binary, or valid GitHub asset)
 
-    candidate_tags = [CURRENT_VERSION, "v2.0.0", "v1.2.3", "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
+    candidate_tags = [CURRENT_VERSION, "v2.0.1", "v2.0.0", "v1.2.3", "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
 
     for t in github_releases:
 
@@ -7137,37 +7137,92 @@ class QCBatchLoaderApp(ctk.CTk):
         else:
             self.tree.selection_set(item_id)
 
-    def _get_explorer_icon(self):
-        """Creates and caches an 18x18 golden #f6ce4c Windows Explorer folder PhotoImage icon."""
-        if hasattr(self, "_explorer_icon_img") and self._explorer_icon_img:
-            return self._explorer_icon_img
+    def _get_explorer_icon_frames(self):
+        """Loads and caches 20x20 animated Folder.gif frames (or falls back to Folder.png)."""
+        if hasattr(self, "_explorer_gif_frames") and self._explorer_gif_frames is not None:
+            return self._explorer_gif_frames
+        frames = []
+        resample = Image.Resampling.LANCZOS if hasattr(Image, "Resampling") else Image.LANCZOS
+        gif_path = os.path.join(get_icon_dir(), "Folder.gif")
+        if os.path.isfile(gif_path):
+            try:
+                from PIL import ImageSequence
+                im = Image.open(gif_path)
+                for fr in ImageSequence.Iterator(im):
+                    rgba = fr.convert("RGBA").resize((20, 20), resample)
+                    frames.append(ImageTk.PhotoImage(rgba))
+            except Exception:
+                frames = []
+        if not frames:
+            png_path = os.path.join(get_icon_dir(), "Folder.png")
+            if os.path.isfile(png_path):
+                try:
+                    im = Image.open(png_path).convert("RGBA").resize((20, 20), resample)
+                    frames.append(ImageTk.PhotoImage(im))
+                except Exception:
+                    pass
+        if not frames:
+            try:
+                img = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
+                draw = ImageDraw.Draw(img)
+                draw.polygon([(1, 4), (7, 4), (9, 6), (16, 6), (16, 15), (1, 15)], fill="#f6ce4c", outline="#b45309")
+                draw.line([(2, 7), (15, 7)], fill="#fde68a", width=1)
+                frames.append(ImageTk.PhotoImage(img))
+            except Exception:
+                pass
+        self._explorer_gif_frames = frames
+        self._explorer_gif_idx = 0
+        if len(frames) > 1 and not getattr(self, "_explorer_gif_animating", False):
+            self._explorer_gif_animating = True
+            self.after(70, self._animate_explorer_icons)
+        return self._explorer_gif_frames
+
+    def _animate_explorer_icons(self):
+        """Advances animated Folder.gif frames across visible Completed Explorer icon overlays."""
         try:
-            img = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
-            draw = ImageDraw.Draw(img)
-            # Folder tab + body in #f6ce4c with subtle #b45309 outline
-            draw.polygon([(1, 4), (7, 4), (9, 6), (16, 6), (16, 15), (1, 15)], fill="#f6ce4c", outline="#b45309")
-            draw.line([(2, 7), (15, 7)], fill="#fde68a", width=1)
-            self._explorer_icon_img = ImageTk.PhotoImage(img)
+            if not hasattr(self, "tree") or not self.tree.winfo_exists():
+                self._explorer_gif_animating = False
+                return
+            frames = getattr(self, "_explorer_gif_frames", None)
+            if not frames or len(frames) <= 1:
+                self._explorer_gif_animating = False
+                return
+            self._explorer_gif_idx = (getattr(self, "_explorer_gif_idx", 0) + 1) % len(frames)
+            frame_img = frames[self._explorer_gif_idx]
+            overlays = getattr(self, "_action_cell_overlays", {})
+            for k, lbl in list(overlays.items()):
+                if k.endswith("_completed") and lbl.winfo_exists() and lbl.winfo_ismapped():
+                    if str(lbl.cget("image")):
+                        lbl.configure(image=frame_img)
+            self.after(70, self._animate_explorer_icons)
         except Exception:
-            self._explorer_icon_img = None
-        return self._explorer_icon_img
+            self._explorer_gif_animating = False
+
+    def _get_explorer_icon(self):
+        """Returns the current Folder icon PhotoImage frame (Folder.gif if supported, else Folder.png)."""
+        frames = self._get_explorer_icon_frames()
+        if not frames:
+            return None
+        idx = getattr(self, "_explorer_gif_idx", 0) % len(frames)
+        return frames[idx]
 
     def _get_photoshop_icon(self, active=True):
-        """Loads and caches 20x20 Adobe Photoshop Active/Inactive icons from the Icon folder."""
+        """Loads Icon/photoshop.png (20x20): 100% opacity when Active, 40% opacity when Inactive."""
         attr = "_ps_icon_active_img" if active else "_ps_icon_inactive_img"
         if hasattr(self, attr) and getattr(self, attr):
             return getattr(self, attr)
         try:
-            icon_name = "photoshop-Active.png" if active else "adobe-photoshop-Inactive.png"
-            icon_path = os.path.join(get_icon_dir(), icon_name)
-            if os.path.isfile(icon_path):
-                img = Image.open(icon_path).convert("RGBA")
-                resample = Image.Resampling.LANCZOS if hasattr(Image, "Resampling") else Image.LANCZOS
-                img = img.resize((20, 20), resample)
+            resample = Image.Resampling.LANCZOS if hasattr(Image, "Resampling") else Image.LANCZOS
+            ps_path = os.path.join(get_icon_dir(), "photoshop.png")
+            if os.path.isfile(ps_path):
+                img = Image.open(ps_path).convert("RGBA").resize((20, 20), resample)
+                if not active:
+                    alpha = img.getchannel("A").point(lambda p: int(p * 0.40))
+                    img.putalpha(alpha)
                 tk_img = ImageTk.PhotoImage(img)
                 setattr(self, attr, tk_img)
                 return tk_img
-            # Fallback if Icon file not found
+            # Fallback if Icon/photoshop.png not found
             img = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
             draw = ImageDraw.Draw(img)
             if active:
