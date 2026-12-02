@@ -133,7 +133,7 @@ APP_NAME = "Path OrderSync Pro"
 
 APP_TAGLINE = "Sync Smarter. Work Faster. Better Quality."
 
-CURRENT_VERSION = "v1.9.12"
+CURRENT_VERSION = "v1.9.13"
 
 GITHUB_REPO = "bishojit-sarker/Path-OrderSync-Pro"
 
@@ -958,11 +958,22 @@ class WhatsNewDialog(tk.Toplevel):
         self.theme = getattr(parent, "theme", BRAND_THEMES["light"])
         self.theme_name = getattr(parent, "theme_name", "light")
 
-        self.title(f"✨ What's New in {version}")
+        self.title(f"What's New in {version}")
         self.geometry("700x560")
         self.minsize(580, 440)
         self.configure(bg=self.theme["bg_canvas"])
         self.transient(parent)
+
+        # Hide titlebar icon cleanly using a 1x16 transparent .ico
+        try:
+            import tempfile
+            blank_ico = os.path.join(tempfile.gettempdir(), "_posp_blank_title.ico")
+            if not os.path.exists(blank_ico):
+                Image.new("RGBA", (16, 16), (0, 0, 0, 0)).save(blank_ico, format="ICO")
+            self.iconbitmap(blank_ico)
+            self.after(40, lambda p=blank_ico: self.iconbitmap(p) if self.winfo_exists() else None)
+        except Exception:
+            pass
 
         try:
             x = parent.winfo_x() + (parent.winfo_width() // 2) - 350
@@ -1027,8 +1038,11 @@ class WhatsNewDialog(tk.Toplevel):
             relief="flat",
             font=("Segoe UI", 10),
             wrap="word",
-            padx=10,
-            pady=10
+            padx=14,
+            pady=12,
+            spacing1=2,
+            spacing2=2,
+            spacing3=2
         )
 
         scroll = tk.Scrollbar(txt_frame, orient="vertical", command=txt.yview)
@@ -1039,7 +1053,56 @@ class WhatsNewDialog(tk.Toplevel):
 
         scroll.pack(side="right", fill="y")
 
-        txt.insert("1.0", self.notes_text)
+        # Configure clean typography & color tags
+        txt.tag_configure("h_section", font=("Segoe UI", 11, "bold"), foreground=t["primary"] if is_light else t["secondary"], spacing1=6, spacing3=8)
+        txt.tag_configure("bullet_lead", font=("Segoe UI", 10, "bold"), foreground=t["text_main"], lmargin1=8, lmargin2=22, spacing1=6, spacing3=2)
+        txt.tag_configure("bullet_body", font=("Segoe UI", 10), foreground=t["text_main"], lmargin1=8, lmargin2=22, spacing1=2, spacing3=2)
+        txt.tag_configure("sub_bullet", font=("Segoe UI", 9.5), foreground=t["text_muted"], lmargin1=24, lmargin2=38, spacing1=2, spacing3=3)
+        txt.tag_configure("bold", font=("Segoe UI", 10, "bold"), foreground=t["text_main"])
+        txt.tag_configure("sub_bold", font=("Segoe UI", 9.5, "bold"), foreground=t["text_main"])
+        txt.tag_configure("code", font=("Consolas", 9.5, "bold"), foreground=t["primary"] if is_light else "#7bb5ef", background="#F1F5F9" if is_light else "#1e293b")
+
+        def _insert_inline(text_str, base_tag, bold_tag="bold"):
+            # Parse inline **bold** and `code` spans cleanly without leaving raw markdown symbols
+            pattern = re.compile(r"(\*\*[^*]+\*\*|`[^`]+`)")
+            pos = 0
+            for m in pattern.finditer(text_str):
+                if m.start() > pos:
+                    txt.insert("end", text_str[pos:m.start()], base_tag)
+                tok = m.group(0)
+                if tok.startswith("**") and tok.endswith("**"):
+                    inner = tok[2:-2]
+                    # Handle nested `code` inside **bold**
+                    if "`" in inner:
+                        _insert_inline(inner, bold_tag, bold_tag=bold_tag)
+                    else:
+                        txt.insert("end", inner, bold_tag)
+                elif tok.startswith("`") and tok.endswith("`"):
+                    txt.insert("end", f" {tok[1:-1]} ", (base_tag, "code"))
+                pos = m.end()
+            if pos < len(text_str):
+                txt.insert("end", text_str[pos:], base_tag)
+
+        for raw_line in (self.notes_text or "").splitlines():
+            stripped = raw_line.strip()
+            if not stripped or stripped == "---":
+                continue
+            if stripped.startswith("### "):
+                heading_txt = stripped[4:].strip().rstrip(":")
+                txt.insert("end", f"{heading_txt}\n", "h_section")
+            elif raw_line.startswith("  - ") or raw_line.startswith("    - "):
+                body = stripped[2:].strip()
+                txt.insert("end", "◦  ", "sub_bullet")
+                _insert_inline(body, "sub_bullet", bold_tag="sub_bold")
+                txt.insert("end", "\n", "sub_bullet")
+            elif stripped.startswith("- "):
+                body = stripped[2:].strip()
+                txt.insert("end", "•  ", "bullet_lead")
+                _insert_inline(body, "bullet_body", bold_tag="bold")
+                txt.insert("end", "\n", "bullet_body")
+            else:
+                _insert_inline(stripped, "bullet_body", bold_tag="bold")
+                txt.insert("end", "\n", "bullet_body")
 
         txt.config(state="disabled")
 
@@ -4108,7 +4171,7 @@ def fetch_all_releases():
 
     # Only include VERIFIED AVAILABLE releases (active build, local binary, or valid GitHub asset)
 
-    candidate_tags = [CURRENT_VERSION, "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
+    candidate_tags = [CURRENT_VERSION, "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
 
     for t in github_releases:
 
@@ -7247,15 +7310,37 @@ class QCBatchLoaderApp(ctk.CTk):
             )
             lbl_cld.place(x=box_cld[0], y=box_cld[1], width=box_cld[2], height=cell_h)
 
-            # Thin 1px #333333 horizontal separator stroke between rows (never bleed onto bottom border)
+            # Thin 1px #E9E8F4 horizontal separator stroke with 14px white gradient fade on left & right edges
             sep_y = box_loc[1] + box_loc[3] - 1
             if tree_h <= 20 or sep_y < tree_h - 2:
                 active_sep_keys.add(iid)
-                if iid not in self._row_separators or not self._row_separators[iid].winfo_exists():
-                    sep = tk.Frame(self.tree, bg="#333333" if is_light else t.get("border", "#263056"), bd=0, highlightthickness=0)
+                sep_bg = "#FFFFFF" if is_light else t.get("bg_card", "#161c36")
+                sep_mid = "#E9E8F4" if is_light else t.get("border", "#263056")
+                if iid not in self._row_separators or not isinstance(self._row_separators[iid], tk.Canvas) or not self._row_separators[iid].winfo_exists():
+                    if iid in self._row_separators:
+                        try:
+                            self._row_separators[iid].destroy()
+                        except Exception:
+                            pass
+                    sep = tk.Canvas(self.tree, height=1, bd=0, highlightthickness=0, bg=sep_bg)
+                    sep._last_sig = None
                     self._row_separators[iid] = sep
                 sep = self._row_separators[iid]
-                sep.configure(bg="#333333" if is_light else t.get("border", "#263056"))
+                sig = (tree_w, sep_bg, sep_mid)
+                if getattr(sep, "_last_sig", None) != sig:
+                    sep.configure(bg=sep_bg)
+                    sep.delete("all")
+                    fade = min(14, max(tree_w // 4, 1))
+                    r1, g1, b1 = int(sep_bg[1:3], 16), int(sep_bg[3:5], 16), int(sep_bg[5:7], 16)
+                    r2, g2, b2 = int(sep_mid[1:3], 16), int(sep_mid[3:5], 16), int(sep_mid[5:7], 16)
+                    for fi in range(fade):
+                        ratio = (fi + 1) / fade
+                        col = f"#{int(r1 + (r2 - r1) * ratio):02x}{int(g1 + (g2 - g1) * ratio):02x}{int(b1 + (b2 - b1) * ratio):02x}"
+                        sep.create_line(fi, 0, fi + 1, 0, fill=col)
+                        sep.create_line(tree_w - 1 - fi, 0, tree_w - fi, 0, fill=col)
+                    if tree_w > fade * 2:
+                        sep.create_line(fade, 0, tree_w - fade, 0, fill=sep_mid)
+                    sep._last_sig = sig
                 sep.place(x=0, y=sep_y, width=tree_w, height=1)
             elif iid in self._row_separators:
                 try:

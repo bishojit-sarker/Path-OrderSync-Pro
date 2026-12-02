@@ -2,6 +2,17 @@
 
 All notable changes, bug fixes, and feature additions to **Path OrderSync Pro** are documented here.
 
+## [v1.9.13] - 2026-12-02
+
+### ✨ Gradient Row Stroke & Clean Formatted "What's New" Dialog:
+- **Soft `#E9E8F4` Row Stroke with 14px White Edge Gradient:**
+  - Updated inter-row separator strokes to `#E9E8F4` with a smooth 14px white (`#FFFFFF`) gradient fade on both left and right ends so lines blend seamlessly into the background.
+- **Clean "What's New" Dialog Styling & Titlebar:**
+  - Removed the titlebar icon from `What's New` popup windows for a cleaner header.
+  - Added rich Markdown-to-UI formatting in `WhatsNewDialog` with styled section headings, clean bullet alignment, bold highlights, and formatted code pills instead of raw Markdown text.
+
+---
+
 ## [v1.9.12] - 2026-12-01
 
 ### 🎨 Left-Aligned Action Columns, Always-Clickable Local/Cloud, Crisp #FFFFFF/#333333 Table & Non-Topmost Settings:
