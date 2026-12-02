@@ -2,6 +2,18 @@
 
 All notable changes, bug fixes, and feature additions to **Path OrderSync Pro** are documented here.
 
+## [v2.0.3] - 2026-12-02
+
+### 🛠️ Live Column Drag Sync, Protected Minwidth & Folder-Scoped Release Builds:
+- **Real-Time Overlay Sync During Column Resizing:**
+  - Dragging column dividers (`<Button-1>` / `<B1-Motion>` / `<ButtonRelease-1>` on `separator`/`heading`) now immediately repositions all cell overlays (`Status`, `Local`, `Cloud`, `📁`, `Ps`), spanning headers (`File Transfer`, `Completed`), and `#E9E8F4` row strokes in real time.
+- **Column `minwidth` & Fixed Action Columns (`stretch=False`):**
+  - Enforced minimum widths across all columns and locked action columns against unintended compression so headers and numbers never get clipped or overlap.
+- **Folder-Scoped Build Process Cleanup (`publish_release.py`):**
+  - Updated `kill_running_app()` to only stop `Path_OrderSync_Pro.exe` running from the current development folder (`ExecutablePath`), leaving instances in other folders running undisturbed.
+
+---
+
 ## [v2.0.2] - 2026-12-02
 
 ### 🎨 Animated Folder.gif & Opacity-Based Photoshop Icons:

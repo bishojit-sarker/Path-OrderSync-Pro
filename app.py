@@ -141,7 +141,7 @@ APP_NAME = "Path OrderSync Pro"
 
 APP_TAGLINE = "Sync Smarter. Work Faster. Better Quality."
 
-CURRENT_VERSION = "v2.0.2"
+CURRENT_VERSION = "v2.0.3"
 
 GITHUB_REPO = "bishojit-sarker/Path-OrderSync-Pro"
 
@@ -4177,7 +4177,7 @@ def fetch_all_releases():
 
     # Only include VERIFIED AVAILABLE releases (active build, local binary, or valid GitHub asset)
 
-    candidate_tags = [CURRENT_VERSION, "v2.0.1", "v2.0.0", "v1.2.3", "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
+    candidate_tags = [CURRENT_VERSION, "v2.0.2", "v2.0.1", "v2.0.0", "v1.2.3", "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
 
     for t in github_releases:
 
@@ -6427,21 +6427,21 @@ class QCBatchLoaderApp(ctk.CTk):
 
         self.tree.column("#0", width=34, minwidth=34, stretch=False, anchor="center")
 
-        self.tree.column("order_id", width=84, minwidth=72, stretch=True, anchor="w")
+        self.tree.column("order_id", width=86, minwidth=74, stretch=True, anchor="w")
 
-        self.tree.column("vendor", width=105, minwidth=80, stretch=True, anchor="w")
+        self.tree.column("vendor", width=110, minwidth=85, stretch=True, anchor="w")
 
-        self.tree.column("status", width=72, minwidth=62, stretch=True, anchor="w")
+        self.tree.column("status", width=84, minwidth=70, stretch=True, anchor="w")
 
-        self.tree.column("files", width=74, minwidth=62, stretch=True, anchor="w")
+        self.tree.column("files", width=76, minwidth=64, stretch=True, anchor="w")
 
-        self.tree.column("size", width=120, minwidth=105, stretch=True, anchor="w")
+        self.tree.column("size", width=125, minwidth=105, stretch=True, anchor="w")
 
-        self.tree.column("make_local", width=52, minwidth=46, stretch=False, anchor="w")
+        self.tree.column("make_local", width=54, minwidth=46, stretch=False, anchor="w")
 
-        self.tree.column("make_online", width=54, minwidth=48, stretch=False, anchor="w")
+        self.tree.column("make_online", width=56, minwidth=48, stretch=False, anchor="w")
 
-        self.tree.column("original", width=74, minwidth=60, stretch=True, anchor="w")
+        self.tree.column("original", width=76, minwidth=64, stretch=False, anchor="w")
 
         self.tree.column("completed", width=48, minwidth=42, stretch=False, anchor="center")
 
@@ -7289,7 +7289,7 @@ class QCBatchLoaderApp(ctk.CTk):
                 self._col_group_headers[key] = lbl
             lbl = self._col_group_headers[key]
             lbl.configure(text=title, bg=hdr_bg, fg=hdr_fg)
-            lbl.place(x=x, y=2, width=w, height=22)
+            lbl.place(x=x + 1, y=2, width=max(w - 3, 10), height=22)
 
     def _update_action_cell_overlays(self, *args):
         """Places lightweight Label overlays over Make Local and Make Cloud cells with active vs. light/muted styling."""
@@ -7637,6 +7637,12 @@ class QCBatchLoaderApp(ctk.CTk):
         self._update_all_tree_overlays()
 
     def _on_tree_click(self, event):
+        region = self.tree.identify_region(event.x, event.y)
+        if region in ("separator", "heading"):
+            self._dragging_col_sep = True
+            self.after_idle(self._update_all_tree_overlays)
+            return
+
         col = self.tree.identify_column(event.x)
         row_id = self.tree.identify_row(event.y)
         if not row_id:
@@ -7713,6 +7719,9 @@ class QCBatchLoaderApp(ctk.CTk):
             self._clear_order_id_highlights()
 
     def _on_tree_drag_motion(self, event):
+        if getattr(self, "_dragging_col_sep", False):
+            self.after_idle(self._update_all_tree_overlays)
+            return
         if not getattr(self, "_drag_start_row", None):
             return
         cur_row = self.tree.identify_row(event.y)
@@ -7738,6 +7747,10 @@ class QCBatchLoaderApp(ctk.CTk):
             self.status_var.set(f"Selected {len(range_rows)} order(s). Press Ctrl+C to copy.")
 
     def _on_tree_drag_release(self, event):
+        if getattr(self, "_dragging_col_sep", False):
+            self._dragging_col_sep = False
+            self.after_idle(self._update_all_tree_overlays)
+            return
         if getattr(self, "_drag_mode", None) == "select" and getattr(self, "_selected_order_ids", None):
             oids = []
             for s in self._selected_order_ids:

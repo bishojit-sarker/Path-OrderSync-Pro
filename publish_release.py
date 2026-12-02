@@ -33,21 +33,15 @@ def run_cmd(cmd, cwd=BASE_DIR, check=True):
     return res
 
 def kill_running_app():
-    """Stops any running Path_OrderSync_Pro instance so Windows does not lock the file."""
+    """Stops only Path_OrderSync_Pro instances running from BASE_DIR so other folders are untouched."""
+    base_prefix = str(BASE_DIR).replace("'", "''")
+    ps_cmd = (
+        f"Get-CimInstance Win32_Process -Filter \"Name='Path_OrderSync_Pro.exe' OR Name='QC_Batch_Loader.exe'\" "
+        f"| Where-Object {{ $_.ExecutablePath -and $_.ExecutablePath.StartsWith('{base_prefix}', [System.StringComparison]::OrdinalIgnoreCase) }} "
+        f"| ForEach-Object {{ Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }}"
+    )
     try:
-        subprocess.run("taskkill /F /IM Path_OrderSync_Pro.exe /T", shell=True, capture_output=True)
-    except Exception:
-        pass
-    try:
-        subprocess.run("taskkill /F /IM QC_Batch_Loader.exe /T", shell=True, capture_output=True)
-    except Exception:
-        pass
-    try:
-        subprocess.run(
-            ["powershell", "-NoProfile", "-Command", "Get-Process Path_OrderSync_Pro*,QC_Batch_Loader* -ErrorAction SilentlyContinue | Stop-Process -Force"],
-            shell=True,
-            capture_output=True
-        )
+        subprocess.run(["powershell", "-NoProfile", "-Command", ps_cmd], shell=False, capture_output=True)
     except Exception:
         pass
     time.sleep(1)

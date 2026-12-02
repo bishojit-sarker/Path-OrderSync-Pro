@@ -5,7 +5,7 @@ import app
 
 class TestV196Features(unittest.TestCase):
     def test_version_bump(self):
-        self.assertIn(app.CURRENT_VERSION, ["v2.0.2", "v2.0.1", "v2.0.0", "v1.2.3", "v1.9.6", "v1.9.7", "v1.9.8", "v1.9.9", "v1.9.10", "v1.9.11", "v1.9.12", "v1.9.13"])
+        self.assertIn(app.CURRENT_VERSION, ["v2.0.3", "v2.0.2", "v2.0.1", "v2.0.0", "v1.2.3", "v1.9.6", "v1.9.7", "v1.9.8", "v1.9.9", "v1.9.10", "v1.9.11", "v1.9.12", "v1.9.13"])
 
     def test_theme_lavender_palette(self):
         light = app.BRAND_THEMES["light"]
