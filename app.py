@@ -133,7 +133,7 @@ APP_NAME = "Path OrderSync Pro"
 
 APP_TAGLINE = "Sync Smarter. Work Faster. Better Quality."
 
-CURRENT_VERSION = "v1.9.13"
+CURRENT_VERSION = "v1.2.3"
 
 GITHUB_REPO = "bishojit-sarker/Path-OrderSync-Pro"
 
@@ -4171,7 +4171,7 @@ def fetch_all_releases():
 
     # Only include VERIFIED AVAILABLE releases (active build, local binary, or valid GitHub asset)
 
-    candidate_tags = [CURRENT_VERSION, "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
+    candidate_tags = [CURRENT_VERSION, "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
 
     for t in github_releases:
 
@@ -6391,8 +6391,8 @@ class QCBatchLoaderApp(ctk.CTk):
 
         tree_frame.pack(side="top", fill="both", expand=True, padx=14, pady=(0, 4))
 
-        # Point 3 & 5: Status before Files; dedicated Original (FTP) and Completed (Dropbox) columns
-        columns = ("order_id", "vendor", "status", "files", "size", "make_local", "make_online", "original", "completed")
+        # Point 3 & 5: Status before Files; dedicated Original (FTP) and 2 Completed columns (Explorer + Photoshop)
+        columns = ("order_id", "vendor", "status", "files", "size", "make_local", "make_online", "original", "completed", "completed_ps")
 
         self.tree = ttk.Treeview(tree_frame, columns=columns, show="tree headings", selectmode="extended", style="Custom.Treeview")
 
@@ -6415,7 +6415,9 @@ class QCBatchLoaderApp(ctk.CTk):
 
         self.tree.heading("original", text="Original", anchor="w")
 
-        self.tree.heading("completed", text="Completed", anchor="w")
+        self.tree.heading("completed", text="Completed", anchor="e")
+
+        self.tree.heading("completed_ps", text="", anchor="w")
 
         self.tree.column("#0", width=38, minwidth=38, stretch=False, anchor="center")
 
@@ -6427,15 +6429,17 @@ class QCBatchLoaderApp(ctk.CTk):
 
         self.tree.column("files", width=85, minwidth=70, stretch=True, anchor="w")
 
-        self.tree.column("size", width=145, minwidth=120, stretch=True, anchor="w")
+        self.tree.column("size", width=140, minwidth=115, stretch=True, anchor="w")
 
-        self.tree.column("make_local", width=105, minwidth=85, stretch=True, anchor="w")
+        self.tree.column("make_local", width=100, minwidth=80, stretch=True, anchor="w")
 
-        self.tree.column("make_online", width=110, minwidth=90, stretch=True, anchor="w")
+        self.tree.column("make_online", width=105, minwidth=85, stretch=True, anchor="w")
 
-        self.tree.column("original", width=80, minwidth=65, stretch=True, anchor="w")
+        self.tree.column("original", width=75, minwidth=60, stretch=True, anchor="w")
 
-        self.tree.column("completed", width=90, minwidth=75, stretch=True, anchor="w")
+        self.tree.column("completed", width=46, minwidth=40, stretch=False, anchor="center")
+
+        self.tree.column("completed_ps", width=44, minwidth=38, stretch=False, anchor="center")
 
         # Status Tags configuration
 
@@ -7112,6 +7116,24 @@ class QCBatchLoaderApp(ctk.CTk):
         else:
             self.tree.selection_set(item_id)
 
+    def _get_photoshop_icon(self):
+        """Creates and caches an 18x18 Adobe Photoshop 'Ps' PhotoImage icon."""
+        if hasattr(self, "_ps_icon_img") and self._ps_icon_img:
+            return self._ps_icon_img
+        try:
+            img = Image.new("RGBA", (18, 18), (0, 0, 0, 0))
+            draw = ImageDraw.Draw(img)
+            draw.rounded_rectangle([0, 0, 17, 17], radius=3, fill="#001E36", outline="#31A8FF", width=1)
+            try:
+                fnt = ImageFont.truetype("segoeuib.ttf", 10)
+            except Exception:
+                fnt = ImageFont.load_default()
+            draw.text((3, 2), "Ps", fill="#31A8FF", font=fnt)
+            self._ps_icon_img = ImageTk.PhotoImage(img)
+        except Exception:
+            self._ps_icon_img = None
+        return self._ps_icon_img
+
     def _update_action_cell_overlays(self, *args):
         """Places lightweight Label overlays over Make Local and Make Cloud cells with active vs. light/muted styling."""
         if not hasattr(self, "tree") or not self.tree.winfo_exists():
@@ -7139,9 +7161,11 @@ class QCBatchLoaderApp(ctk.CTk):
             box_st = self.tree.bbox(iid, "status") or self.tree.bbox(iid, "#3")
             box_loc = self.tree.bbox(iid, "make_local") or self.tree.bbox(iid, "#6")
             box_cld = self.tree.bbox(iid, "make_online") or self.tree.bbox(iid, "#7")
+            box_comp = self.tree.bbox(iid, "completed") or self.tree.bbox(iid, "#9")
+            box_ps = self.tree.bbox(iid, "completed_ps") or self.tree.bbox(iid, "#10")
 
             if not box_loc or not box_cld or (tree_h > 20 and box_loc[1] >= tree_h - 4):
-                for col_name in ("status", "make_local", "make_online"):
+                for col_name in ("status", "make_local", "make_online", "completed", "completed_ps"):
                     k = f"{iid}_{col_name}"
                     if k in self._action_cell_overlays:
                         try:
@@ -7159,7 +7183,7 @@ class QCBatchLoaderApp(ctk.CTk):
             if tree_h > 20:
                 cell_h = min(cell_h, tree_h - 2 - box_loc[1])
             if cell_h < 6:
-                for col_name in ("status", "make_local", "make_online"):
+                for col_name in ("status", "make_local", "make_online", "completed", "completed_ps"):
                     k = f"{iid}_{col_name}"
                     if k in self._action_cell_overlays:
                         try:
@@ -7310,6 +7334,58 @@ class QCBatchLoaderApp(ctk.CTk):
             )
             lbl_cld.place(x=box_cld[0], y=box_cld[1], width=box_cld[2], height=cell_h)
 
+            # Completed Explorer Icon Overlay (#9) - icon only ("📁" or "-")
+            val_comp = str(vals[8]).strip() if len(vals) > 8 else "-"
+            comp_clickable = bool(val_comp and val_comp not in ("-", "[ - ]"))
+            if box_comp:
+                k_comp = f"{iid}_completed"
+                active_keys.add(k_comp)
+                if k_comp not in self._action_cell_overlays or not self._action_cell_overlays[k_comp].winfo_exists():
+                    lbl_comp = tk.Label(self.tree, anchor="center", bd=0, highlightthickness=0, padx=0, pady=0)
+                    lbl_comp.bind("<Button-1>", lambda e, r=iid: self._open_single_order_folder(r, target="completed") if bool(self.tree.item(r, "values")[8] not in ("-", "[ - ]")) else self.tree.selection_set(r))
+                    lbl_comp.bind("<MouseWheel>", lambda e: self.tree.event_generate("<MouseWheel>", delta=e.delta, x=e.x, y=e.y))
+                    self._action_cell_overlays[k_comp] = lbl_comp
+                lbl_comp = self._action_cell_overlays[k_comp]
+                lbl_comp.configure(
+                    text="📁" if comp_clickable else "-",
+                    bg=row_bg,
+                    fg=("#1F1D2F" if is_light else t["text_main"]) if comp_clickable else dim_fg,
+                    font=("Segoe UI", 11) if comp_clickable else font_dim,
+                    cursor="hand2" if comp_clickable else "arrow"
+                )
+                lbl_comp.place(x=box_comp[0], y=box_comp[1], width=box_comp[2], height=cell_h)
+
+            # Completed Photoshop Icon Overlay (#10) - Ps icon only (or "-")
+            val_ps = str(vals[9]).strip() if len(vals) > 9 else "-"
+            ps_clickable = bool(val_ps and val_ps not in ("-", "[ - ]"))
+            if box_ps:
+                k_ps = f"{iid}_completed_ps"
+                active_keys.add(k_ps)
+                if k_ps not in self._action_cell_overlays or not self._action_cell_overlays[k_ps].winfo_exists():
+                    lbl_ps = tk.Label(self.tree, anchor="center", bd=0, highlightthickness=0, padx=0, pady=0)
+                    lbl_ps.bind("<Button-1>", lambda e, r=iid: self._open_order_in_photoshop(r) if len(self.tree.item(r, "values")) > 9 and self.tree.item(r, "values")[9] not in ("-", "[ - ]") else self.tree.selection_set(r))
+                    lbl_ps.bind("<MouseWheel>", lambda e: self.tree.event_generate("<MouseWheel>", delta=e.delta, x=e.x, y=e.y))
+                    self._action_cell_overlays[k_ps] = lbl_ps
+                lbl_ps = self._action_cell_overlays[k_ps]
+                ps_icon = self._get_photoshop_icon() if ps_clickable else None
+                if ps_icon:
+                    lbl_ps.configure(
+                        image=ps_icon,
+                        text="",
+                        bg=row_bg,
+                        cursor="hand2"
+                    )
+                else:
+                    lbl_ps.configure(
+                        image="",
+                        text="Ps" if ps_clickable else "-",
+                        bg=row_bg,
+                        fg="#0284c7" if ps_clickable else dim_fg,
+                        font=font_active if ps_clickable else font_dim,
+                        cursor="hand2" if ps_clickable else "arrow"
+                    )
+                lbl_ps.place(x=box_ps[0], y=box_ps[1], width=box_ps[2], height=cell_h)
+
             # Thin 1px #E9E8F4 horizontal separator stroke with 14px white gradient fade on left & right edges
             sep_y = box_loc[1] + box_loc[3] - 1
             if tree_h <= 20 or sep_y < tree_h - 2:
@@ -7450,12 +7526,21 @@ class QCBatchLoaderApp(ctk.CTk):
             return "break"
 
         elif col == "#9":
-            # Column 9: 'Completed' (Dropbox)
+            # Column 9: 'Completed' Explorer icon
             vals = self.tree.item(row_id, "values")
             btn_text = vals[8] if len(vals) > 8 else ""
-            if "open" in btn_text.lower():
+            if btn_text and btn_text not in ("-", "[ - ]"):
                 self.tree.selection_set(row_id)
                 self._open_single_order_folder(row_id, target="completed")
+            return "break"
+
+        elif col == "#10":
+            # Column 10: 'Completed' Photoshop icon
+            vals = self.tree.item(row_id, "values")
+            btn_text = vals[9] if len(vals) > 9 else ""
+            if btn_text and btn_text not in ("-", "[ - ]"):
+                self.tree.selection_set(row_id)
+                self._open_order_in_photoshop(row_id)
             return "break"
 
         else:
@@ -8247,19 +8332,16 @@ class QCBatchLoaderApp(ctk.CTk):
             return
         if col in ("#0", "#1"):
             self.tree.configure(cursor="hand2")
-        elif col in ("#6", "#7", "#8", "#9"):
+        elif col in ("#6", "#7", "#8", "#9", "#10"):
             raw_item = self.tree.item(row_id, "values")
             vals = raw_item.get("values", ()) if isinstance(raw_item, dict) else raw_item
-            col_map = {"#6": 5, "#7": 6, "#8": 7, "#9": 8}
+            col_map = {"#6": 5, "#7": 6, "#8": 7, "#9": 8, "#10": 9}
             idx = col_map.get(col, -1)
             cell_val = str(vals[idx]).strip() if vals and len(vals) > idx else ""
-            status_val = str(vals[2]).strip().lower() if vals and len(vals) > 2 else ""
             if not cell_val or cell_val in ("-", "[ - ]"):
                 self.tree.configure(cursor="arrow")
-            elif col in ("#6", "#7", "#8", "#9"):
-                self.tree.configure(cursor="hand2")
             else:
-                self.tree.configure(cursor="arrow")
+                self.tree.configure(cursor="hand2")
         else:
             self.tree.configure(cursor="arrow")
 
@@ -8441,7 +8523,7 @@ class QCBatchLoaderApp(ctk.CTk):
 
                     chk = self.order_checkboxes.get(item_key, "☐")
                     chk_img = self.chk_checked_img if chk == "☑" else self.chk_unchecked_img
-                    row_vals = (format_order_id_display(clean_id), vendor, status_text, files_disp, disp_size, "Local", "Cloud", orig_disp, "📁 Open")
+                    row_vals = (format_order_id_display(clean_id), vendor, status_text, files_disp, disp_size, "Local", "Cloud", orig_disp, "📁", "Ps")
 
                     if self.tree.exists(item_key):
                         self.tree.item(item_key, text="", image=chk_img, values=row_vals, tags=(row_tag,))
@@ -8489,7 +8571,7 @@ class QCBatchLoaderApp(ctk.CTk):
 
                 chk = self.order_checkboxes.get(item_key, "☐")
                 chk_img = self.chk_checked_img if chk == "☑" else self.chk_unchecked_img
-                row_vals = (format_order_id_display(clean_id), vendor, status_text, files_disp, disp_size, "-", "-", "📁 Open", "-")
+                row_vals = (format_order_id_display(clean_id), vendor, status_text, files_disp, disp_size, "-", "-", "📁 Open", "-", "-")
 
                 if self.tree.exists(item_key):
                     self.tree.item(item_key, text="", image=chk_img, values=row_vals, tags=(row_tag,))
@@ -8532,7 +8614,7 @@ class QCBatchLoaderApp(ctk.CTk):
                 chk = self.order_checkboxes.get(item_key, "☐")
                 chk_img = self.chk_checked_img if chk == "☑" else self.chk_unchecked_img
 
-                row_vals = (format_order_id_display(clean_id), "-", "⚠️ Not Found", "0 / 0", "0 B / 0 B", "-", "-", "-", "-")
+                row_vals = (format_order_id_display(clean_id), "-", "⚠️ Not Found", "0 / 0", "0 B / 0 B", "-", "-", "-", "-", "-")
                 if self.tree.exists(item_key):
                     self.tree.item(item_key, text="", image=chk_img, values=row_vals, tags=("row_notfound",))
                 else:
@@ -8707,7 +8789,8 @@ class QCBatchLoaderApp(ctk.CTk):
                     "Local",
                     "Cloud",
                     orig_disp,
-                    "📁 Open"
+                    "📁",
+                    "Ps"
                 )
 
                 self.table_items[item_key] = row_vals
@@ -8860,7 +8943,7 @@ class QCBatchLoaderApp(ctk.CTk):
         cur_row_vals = self.tree.item(item_id, "values") if self.tree.exists(item_id) else ()
         orig_disp = "📁 Open" if info.get("ftp_path") else (str(cur_row_vals[7]) if len(cur_row_vals) > 7 else "-")
 
-        self.tree.item(item_id, text="", image=chk_img, values=(format_order_id_display(order_id), vendor, "⏳ Offloading...", f"0 / {file_count}", "Freeing...", "Local", "⏳ Offloading", orig_disp, "📁 Open"), tags=("row_syncing",))
+        self.tree.item(item_id, text="", image=chk_img, values=(format_order_id_display(order_id), vendor, "⏳ Offloading...", f"0 / {file_count}", "Freeing...", "Local", "⏳ Offloading", orig_disp, "📁", "Ps"), tags=("row_syncing",))
 
         self.status_var.set(f"☁ Offloading #{order_id} ({vendor}) to Online-Only...")
 
@@ -8884,7 +8967,7 @@ class QCBatchLoaderApp(ctk.CTk):
 
                 files_str = f"0 / {file_count}"
 
-                new_vals = (format_order_id_display(order_id), vendor, "Dropbox", files_str, file_sz_str, "Local", "Cloud", orig_disp, "📁 Open")
+                new_vals = (format_order_id_display(order_id), vendor, "Dropbox", files_str, file_sz_str, "Local", "Cloud", orig_disp, "📁", "Ps")
 
                 def _on_done():
 
@@ -8984,7 +9067,7 @@ class QCBatchLoaderApp(ctk.CTk):
 
                 init_size = f"0 B / {total_sz_str}"
 
-                init_row = (format_order_id_display(order_id), vendor, "Syncing 0.0%", init_files, init_size, "⏳ Syncing", "Cloud", orig_disp, "📁 Open")
+                init_row = (format_order_id_display(order_id), vendor, "Syncing 0.0%", init_files, init_size, "⏳ Syncing", "Cloud", orig_disp, "📁", "Ps")
                 self.after(0, lambda: [
                     self.tree.item(
                         item_id,
@@ -9028,7 +9111,7 @@ class QCBatchLoaderApp(ctk.CTk):
                     prog_text = f"Syncing {pct:.1f}%"
                     files_prog = f"{cur_f} / {total_files}"
                     size_prog = f"{format_bytes(cur_b)} / {total_sz_str}"
-                    cur_vals = (format_order_id_display(order_id), vendor, prog_text, files_prog, size_prog, "⏳ Syncing", "Cloud", orig_disp, "📁 Open")
+                    cur_vals = (format_order_id_display(order_id), vendor, prog_text, files_prog, size_prog, "⏳ Syncing", "Cloud", orig_disp, "📁", "Ps")
 
                     # Calculate Speed and ETA (Point 4)
                     sp_str = ""
@@ -9087,7 +9170,7 @@ class QCBatchLoaderApp(ctk.CTk):
 
                             size_prog = f"{format_bytes(cur_b)} / {total_sz_str}"
 
-                            cur_vals = (format_order_id_display(order_id), vendor, prog_text, files_prog, size_prog, "⏳ Syncing", "Cloud", orig_disp, "📁 Open")
+                            cur_vals = (format_order_id_display(order_id), vendor, prog_text, files_prog, size_prog, "⏳ Syncing", "Cloud", orig_disp, "📁", "Ps")
 
                             self.after(0, lambda r=cur_vals, p=prog_text, f=files_prog, s=size_prog: [
                                 self.tree.item(
@@ -9110,7 +9193,7 @@ class QCBatchLoaderApp(ctk.CTk):
 
                 final_size = f"{format_bytes(downloaded_bytes)} / {total_sz_str}" if status_text == "⏹ Stopped" else f"{total_sz_str} / {total_sz_str}"
 
-                new_vals = (format_order_id_display(order_id), vendor, status_text, final_files, final_size, "Local", "Cloud", orig_disp, "📁 Open")
+                new_vals = (format_order_id_display(order_id), vendor, status_text, final_files, final_size, "Local", "Cloud", orig_disp, "📁", "Ps")
 
                 def _on_local_done():
 
@@ -9226,7 +9309,7 @@ class QCBatchLoaderApp(ctk.CTk):
                     chk_img = self.chk_checked_img if chk == "☑" else self.chk_unchecked_img
                     orig_disp = "📁 Open" if info.get("ftp_path") else "-"
 
-                    self.after(0, lambda iid=item_id, img=chk_img, oid=order_id, v=vendor, fc=file_count, od=orig_disp: self.tree.item(iid, text="", image=img, values=(format_order_id_display(oid), v, "⏳ Offloading...", f"0 / {fc}", "Freeing...", "Local", "⏳ Offloading", od, "📁 Open"), tags=("row_syncing",)))
+                    self.after(0, lambda iid=item_id, img=chk_img, oid=order_id, v=vendor, fc=file_count, od=orig_disp: self.tree.item(iid, text="", image=img, values=(format_order_id_display(oid), v, "⏳ Offloading...", f"0 / {fc}", "Freeing...", "Local", "⏳ Offloading", od, "📁", "Ps"), tags=("row_syncing",)))
 
                     try:
 
@@ -9244,7 +9327,7 @@ class QCBatchLoaderApp(ctk.CTk):
 
                         files_str = f"0 / {file_count}"
 
-                        new_vals = (format_order_id_display(order_id), vendor, status_text, files_str, file_sz_str, "Local", "Cloud", orig_disp, "📁 Open")
+                        new_vals = (format_order_id_display(order_id), vendor, status_text, files_str, file_sz_str, "Local", "Cloud", orig_disp, "📁", "Ps")
 
                         self.after(0, lambda iid=item_id, img=chk_img, oid=order_id, vals=new_vals: [
 
@@ -9419,7 +9502,7 @@ class QCBatchLoaderApp(ctk.CTk):
                         chk_img = self.chk_checked_img if chk == "☑" else self.chk_unchecked_img
                         orig_disp = "📁 Open" if info.get("ftp_path") else "-"
 
-                        interim_vals = (format_order_id_display(info.get('order_id')), info.get("vendor"), "⏳ Offloading...", f"0 / {info.get('files', 0)}", "Freeing...", "Local", "⏳ Offloading", orig_disp, "📁 Open")
+                        interim_vals = (format_order_id_display(info.get('order_id')), info.get("vendor"), "⏳ Offloading...", f"0 / {info.get('files', 0)}", "Freeing...", "Local", "⏳ Offloading", orig_disp, "📁", "Ps")
                         self.after(0, lambda i=iid, img=chk_img, iv=interim_vals: self.tree.item(i, text="", image=img, values=iv, tags=("row_syncing",)))
 
                         try:
@@ -9436,7 +9519,7 @@ class QCBatchLoaderApp(ctk.CTk):
 
                             files_str = f"0 / {info.get('files', 0)}"
 
-                            new_vals = (format_order_id_display(info.get("order_id")), info.get("vendor"), "Dropbox", files_str, file_sz_str, "Local", "Cloud", orig_disp, "📁 Open")
+                            new_vals = (format_order_id_display(info.get("order_id")), info.get("vendor"), "Dropbox", files_str, file_sz_str, "Local", "Cloud", orig_disp, "📁", "Ps")
 
                             self.after(0, lambda i=iid, img=chk_img, vals=new_vals: [
 
@@ -9621,7 +9704,7 @@ class QCBatchLoaderApp(ctk.CTk):
                     chk_ftp = self.order_checkboxes.get(item_key_ftp, "☐")
                     chk_img_ftp = self.chk_checked_img if chk_ftp == "☑" else self.chk_unchecked_img
 
-                    row_vals_ftp = (format_order_id_display(order_id), vendor_ftp, status_text_ftp, files_disp_ftp, disp_size_ftp, "-", "-", "📁 Open", "-")
+                    row_vals_ftp = (format_order_id_display(order_id), vendor_ftp, status_text_ftp, files_disp_ftp, disp_size_ftp, "-", "-", "📁 Open", "-", "-")
 
                     ftp_info = {"order_id": order_id, "vendor": vendor_ftp, "path": None, "ftp_path": ftp_folder, "status": status_text_ftp, "files": total_files_ftp, "size_bytes": total_size_ftp, "is_ftp": True}
                     self.resolved_orders[item_key_ftp] = ftp_info
@@ -9643,7 +9726,7 @@ class QCBatchLoaderApp(ctk.CTk):
                     item_key = f"{order_id}_notfound"
                     chk = self.order_checkboxes.get(item_key, "☐")
                     chk_img = self.chk_checked_img if chk == "☑" else self.chk_unchecked_img
-                    row_vals = (format_order_id_display(order_id), "-", status_text, "0 / 0", "0 B / 0 B", "-", "-", "-", "-")
+                    row_vals = (format_order_id_display(order_id), "-", status_text, "0 / 0", "0 B / 0 B", "-", "-", "-", "-", "-")
                     self.resolved_orders[item_key] = {"order_id": order_id, "vendor": "-", "path": None, "status": status_text, "files": 0, "size_bytes": 0}
                     self.resolved_orders[order_id] = self.resolved_orders[item_key]
                     self.table_items[item_key] = row_vals
@@ -9712,7 +9795,7 @@ class QCBatchLoaderApp(ctk.CTk):
                     init_size = f"0 B / {total_sz_str}"
                     orig_disp = "📁 Open" if ftp_folder else "-"
 
-                    row_vals = (format_order_id_display(order_id), vendor, "Syncing 0.0%", init_files, init_size, "⏳ Syncing", "Cloud", orig_disp, "📁 Open")
+                    row_vals = (format_order_id_display(order_id), vendor, "Syncing 0.0%", init_files, init_size, "⏳ Syncing", "Cloud", orig_disp, "📁", "Ps")
 
                     self.table_items[item_key] = row_vals
 
@@ -9759,7 +9842,7 @@ class QCBatchLoaderApp(ctk.CTk):
                             prog_text = f"Syncing {s_pct:.1f}%"
                             files_prog = f"{cur_f} / {total_files}"
                             size_prog = f"{format_bytes(cur_b)} / {total_sz_str}"
-                            cur_vals = (format_order_id_display(order_id), vendor, prog_text, files_prog, size_prog, "⏳ Syncing", "Cloud", orig_disp, "📁 Open")
+                            cur_vals = (format_order_id_display(order_id), vendor, prog_text, files_prog, size_prog, "⏳ Syncing", "Cloud", orig_disp, "📁", "Ps")
                             overall_frac = (i + (cur_b / max(total_size, 1))) / max(total_orders, 1)
                             overall_pct = overall_frac * 100.0
 
@@ -9831,7 +9914,7 @@ class QCBatchLoaderApp(ctk.CTk):
 
                                     size_prog = f"{format_bytes(cur_b)} / {total_sz_str}"
 
-                                    cur_vals = (format_order_id_display(order_id), vendor, prog_text, files_prog, size_prog, "⏳ Syncing", "Cloud", orig_disp, "📁 Open")
+                                    cur_vals = (format_order_id_display(order_id), vendor, prog_text, files_prog, size_prog, "⏳ Syncing", "Cloud", orig_disp, "📁", "Ps")
 
                                     self.tree.item(item_key, text="", image=chk_img, values=cur_vals, tags=("row_syncing",))
                                     self.table_items.update({item_key: cur_vals})
@@ -9867,7 +9950,7 @@ class QCBatchLoaderApp(ctk.CTk):
 
                     final_size = f"{format_bytes(downloaded_bytes)} / {total_sz_str}" if status_text == "⏹ Stopped" else (f"{total_sz_str} / {total_sz_str}" if "Local" in status_text else f"0 B / {total_sz_str}")
 
-                    final_vals = (format_order_id_display(order_id), vendor, status_text, final_files, final_size, "Local", "Cloud", orig_disp, "📁 Open")
+                    final_vals = (format_order_id_display(order_id), vendor, status_text, final_files, final_size, "Local", "Cloud", orig_disp, "📁", "Ps")
 
                     self.table_items[item_key] = final_vals
 
@@ -10134,6 +10217,144 @@ class QCBatchLoaderApp(ctk.CTk):
             order_name = str(vals[0]).strip().lstrip("#") if vals and len(vals) > 0 else (self.tree.item(item_id, "text").strip().lstrip("#") or "selected")
 
             messagebox.showwarning("Not Found", f"Folder path for order {order_name} is not available on disk.", parent=self)
+
+    def _find_photoshop_exe(self):
+        """Locates Adobe Photoshop executable from config, Windows Registry, or Program Files."""
+        saved = self.config_data.get("photoshop_path") if hasattr(self, "config_data") else None
+        if saved and os.path.isfile(saved):
+            return saved
+
+        if os.name == "nt":
+            try:
+                import winreg
+                # Check App Paths first
+                try:
+                    with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\Photoshop.exe") as k:
+                        val, _ = winreg.QueryValueEx(k, "")
+                        if val and os.path.isfile(val):
+                            return val
+                except Exception:
+                    pass
+                # Check Adobe\Photoshop versions sorted newest first
+                try:
+                    with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Adobe\Photoshop") as base_k:
+                        sub_names = []
+                        idx = 0
+                        while True:
+                            try:
+                                sub_names.append(winreg.EnumKey(base_k, idx))
+                                idx += 1
+                            except OSError:
+                                break
+                        for sub in sorted(sub_names, reverse=True):
+                            try:
+                                with winreg.OpenKey(base_k, sub) as vk:
+                                    app_path, _ = winreg.QueryValueEx(vk, "ApplicationPath")
+                                    cand = os.path.join(app_path, "Photoshop.exe")
+                                    if os.path.isfile(cand):
+                                        return cand
+                            except Exception:
+                                pass
+                except Exception:
+                    pass
+            except Exception:
+                pass
+
+            import glob
+            patterns = [
+                r"C:\Program Files\Adobe\Adobe Photoshop*\Photoshop.exe",
+                r"C:\Program Files (x86)\Adobe\Adobe Photoshop*\Photoshop.exe",
+            ]
+            for pat in patterns:
+                matches = sorted(glob.glob(pat), reverse=True)
+                for m in matches:
+                    if os.path.isfile(m):
+                        return m
+
+        chosen = filedialog.askopenfilename(
+            title="Select Adobe Photoshop (Photoshop.exe)",
+            filetypes=[("Photoshop Executable", "Photoshop.exe"), ("All Executables", "*.exe")],
+            parent=self
+        )
+        if chosen and os.path.isfile(chosen):
+            if hasattr(self, "config_data"):
+                self.config_data["photoshop_path"] = chosen
+                save_config(self.config_data)
+            return chosen
+        return None
+
+    def _open_order_in_photoshop(self, item_id):
+        """Opens image/PSD files from the Completed (Dropbox) order folder directly in Adobe Photoshop."""
+        if not item_id:
+            return
+        info = self._get_order_info(item_id)
+        target_path = info.get("path") if info else None
+        if not target_path or not os.path.isdir(target_path):
+            vals = self.tree.item(item_id, "values")
+            order_name = str(vals[0]).strip().lstrip("#") if vals and len(vals) > 0 else "selected"
+            messagebox.showwarning("Not Found", f"Completed folder path for order {order_name} is not available.", parent=self)
+            return
+
+        ps_exe = self._find_photoshop_exe()
+        if not ps_exe:
+            return
+
+        PS_EXTS = {
+            ".psd", ".psb", ".tif", ".tiff", ".jpg", ".jpeg", ".png",
+            ".eps", ".raw", ".cr2", ".cr3", ".nef", ".arw", ".dng", ".webp", ".bmp", ".gif"
+        }
+        IGNORE_FILES = {"desktop.ini", ".dropbox", ".dropbox.attr", "thumbs.db"}
+        all_files, _ = collect_folder_files(target_path)
+        ps_files = [
+            fp for fp in all_files
+            if os.path.basename(fp).lower() not in IGNORE_FILES
+            and os.path.splitext(fp)[1].lower() in PS_EXTS
+        ]
+
+        if not ps_files:
+            messagebox.showinfo("No Image Files", "No supported image/PSD files found in this order folder.", parent=self)
+            return
+
+        order_name = (info.get("order_id") if info else "") or self._get_clean_order_id(item_id)
+        if len(ps_files) > 10:
+            if not messagebox.askyesno(
+                "Open in Photoshop",
+                f"Order #{order_name} contains {len(ps_files)} image files.\nOpen all {len(ps_files)} files in Adobe Photoshop?",
+                parent=self
+            ):
+                return
+
+        # Check if any files are Online-Only (Dropbox cloud placeholder)
+        kernel32 = ctypes.windll.kernel32 if hasattr(ctypes, "windll") else None
+        cloud_files = []
+        if kernel32:
+            for fp in ps_files:
+                try:
+                    attrs = kernel32.GetFileAttributesW(fp)
+                    if attrs != -1 and ((attrs & FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS) or (attrs & FILE_ATTRIBUTE_OFFLINE)):
+                        cloud_files.append(fp)
+                except Exception:
+                    pass
+
+        if cloud_files:
+            self.status_var.set(f"⏳ Downloading {len(cloud_files)} file(s) for #{order_name} before opening in Photoshop...")
+            def _hydrate_and_open():
+                try:
+                    cmd = f'attrib +P -U "{target_path}\\*.*" /s & attrib +P -U "{target_path}" /d'
+                    subprocess.run(cmd, shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    for fp in cloud_files:
+                        _hydrate_single_file(fp)
+                    subprocess.Popen([ps_exe] + ps_files)
+                    self.after(0, lambda: self.status_var.set(f"🎨 Opened {len(ps_files)} file(s) for #{order_name} in Photoshop."))
+                except Exception as e:
+                    self.after(0, lambda err=e: messagebox.showerror("Photoshop Error", f"Failed to open in Photoshop:\n{err}", parent=self))
+            threading.Thread(target=_hydrate_and_open, daemon=True).start()
+        else:
+            try:
+                subprocess.Popen([ps_exe] + ps_files)
+                self.status_var.set(f"🎨 Opened {len(ps_files)} file(s) for #{order_name} in Photoshop.")
+            except Exception as e:
+                messagebox.showerror("Photoshop Error", f"Failed to open in Photoshop:\n{e}", parent=self)
 
     def _on_tree_right_click(self, event):
 

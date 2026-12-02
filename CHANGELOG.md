@@ -2,6 +2,17 @@
 
 All notable changes, bug fixes, and feature additions to **Path OrderSync Pro** are documented here.
 
+## [v1.2.3] - 2026-12-02
+
+### 🎨 Dual Completed Icon Columns (Explorer + Direct Photoshop) & Clean Version Format:
+- **Version Format Updated to `v1.2.3`:**
+  - Adopted clean 3-part single-digit version numbering (`v1.2.3`).
+- **Two Dedicated Icon Columns Under `Completed`:**
+  - **Explorer Column (`📁`):** Removed the word `Open` and kept a clean folder icon; clicking opens the Completed order folder in Windows Explorer.
+  - **Direct Photoshop Column (`Ps`):** Added an Adobe Photoshop icon; clicking opens the order's image/PSD files directly in Adobe Photoshop (auto-hydrating cloud files if needed).
+
+---
+
 ## [v1.9.13] - 2026-12-02
 
 ### ✨ Gradient Row Stroke & Clean Formatted "What's New" Dialog:
