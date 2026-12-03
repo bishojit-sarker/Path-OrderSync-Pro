@@ -155,7 +155,7 @@ APP_TAGLINE = "Sync Smarter. Work Faster. Better Quality."
 
 CURRENT_VERSION = "v2.0.9"
 
-UPDATE_CHANNEL = "stable"  # "stable" (main) or "dev" (Development pre-releases)
+UPDATE_CHANNEL = "dev"  # "stable" (main) or "dev" (Development pre-releases)
 
 GITHUB_REPO = "bishojit-sarker/Path-OrderSync-Pro"
 
