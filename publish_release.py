@@ -88,7 +88,28 @@ def get_github_token():
         pass
     return None
 
-def publish_via_github_api(repo, version, notes_content, exe_paths, token):
+def get_current_branch():
+    res = run_cmd("git rev-parse --abbrev-ref HEAD", check=False)
+    br = res.stdout.strip() if res.returncode == 0 and res.stdout.strip() else "Development"
+    return "Development" if br == "HEAD" else br
+
+def sync_update_channel_for_branch(branch_name):
+    """Sets UPDATE_CHANNEL in app.py to 'stable' on main, or 'dev' on other branches."""
+    target_channel = "stable" if branch_name in ("main", "master") else "dev"
+    content = APP_PY.read_text(encoding="utf-8")
+    new_content, count = re.subn(
+        r'^(UPDATE_CHANNEL\s*=\s*)["\'][^"\']*["\']',
+        rf'\1"{target_channel}"',
+        content,
+        count=1,
+        flags=re.MULTILINE
+    )
+    if count > 0 and new_content != content:
+        APP_PY.write_text(new_content, encoding="utf-8")
+        print(f"  ✓ Synced UPDATE_CHANNEL = '{target_channel}' for branch '{branch_name}'")
+    return target_channel
+
+def publish_via_github_api(repo, version, notes_content, exe_paths, token, is_prerelease=False):
     """Creates/updates GitHub release and uploads binaries directly using GitHub REST API."""
     headers = {
         "User-Agent": "Path-OrderSync-Pro-Publisher",
@@ -109,21 +130,22 @@ def publish_via_github_api(repo, version, notes_content, exe_paths, token):
 
     if release_data:
         rel_id = release_data["id"]
-        print(f"  Release {version} exists on GitHub (ID: {rel_id}). Updating title and release notes...")
+        print(f"  Release {version} exists on GitHub (ID: {rel_id}). Updating title, channel and release notes...")
         patch_url = f"https://api.github.com/repos/{repo}/releases/{rel_id}"
-        patch_body = json.dumps({"name": title, "body": notes_content}).encode("utf-8")
+        patch_body = json.dumps({"name": title, "body": notes_content, "prerelease": is_prerelease}).encode("utf-8")
         patch_req = urllib.request.Request(patch_url, data=patch_body, headers=headers, method="PATCH")
         with urllib.request.urlopen(patch_req) as resp:
             release_data = json.loads(resp.read().decode("utf-8"))
     else:
-        print(f"  Creating new official GitHub Release {version}...")
+        rel_kind = "Pre-release" if is_prerelease else "Official Stable Release"
+        print(f"  Creating new {rel_kind} {version}...")
         create_url = f"https://api.github.com/repos/{repo}/releases"
         create_body = json.dumps({
             "tag_name": version,
             "name": title,
             "body": notes_content,
             "draft": False,
-            "prerelease": False
+            "prerelease": is_prerelease
         }).encode("utf-8")
         create_req = urllib.request.Request(create_url, data=create_body, headers=headers, method="POST")
         with urllib.request.urlopen(create_req) as resp:
@@ -174,9 +196,12 @@ def main():
     print("  🚀 Path OrderSync Pro - 1-Click GitHub Release Publisher")
     print("=" * 60)
 
-    # 1. Detect Version
+    # 1. Detect Version & Branch Channel
     version = extract_current_version()
-    print(f"\n[1/6] Detected Target Version: {version}")
+    current_branch = get_current_branch()
+    is_prerelease = current_branch not in ("main", "master")
+    channel = sync_update_channel_for_branch(current_branch)
+    print(f"\n[1/6] Detected Target Version: {version} (Branch: {current_branch}, Channel: {channel}, Prerelease: {is_prerelease})")
 
     # 2. Extract Changelog Notes
     notes = extract_release_notes(version)
@@ -325,11 +350,14 @@ def main():
             chk_rel = run_cmd(f"gh release view {version} --repo {GITHUB_REPO}", check=False)
             if chk_rel.returncode == 0:
                 print(f"  Release {version} exists. Updating release notes and assets...")
-                run_cmd(f'gh release edit {version} --title "Path OrderSync Pro {version}" --notes-file "{temp_notes_file.name}" --repo {GITHUB_REPO}', check=False)
+                prerelease_flag = "--prerelease" if is_prerelease else "--prerelease=false"
+                run_cmd(f'gh release edit {version} {prerelease_flag} --title "Path OrderSync Pro {version}" --notes-file "{temp_notes_file.name}" --repo {GITHUB_REPO}', check=False)
                 run_cmd(f'gh release upload {version} "{EXE_FILE.name}" "{LEGACY_EXE_FILE.name}" --clobber --repo {GITHUB_REPO}', check=False)
             else:
-                print(f"  Creating new official GitHub Release {version} via gh...")
-                run_cmd(f'gh release create {version} "{EXE_FILE.name}" "{LEGACY_EXE_FILE.name}" --title "Path OrderSync Pro {version}" --notes-file "{temp_notes_file.name}" --repo {GITHUB_REPO}', check=False)
+                rel_kind = "Pre-release" if is_prerelease else "Official Stable Release"
+                print(f"  Creating new {rel_kind} {version} via gh...")
+                prerelease_flag = "--prerelease" if is_prerelease else ""
+                run_cmd(f'gh release create {version} "{EXE_FILE.name}" "{LEGACY_EXE_FILE.name}" {prerelease_flag} --title "Path OrderSync Pro {version}" --notes-file "{temp_notes_file.name}" --repo {GITHUB_REPO}', check=False)
             published_url = f"https://github.com/{GITHUB_REPO}/releases/tag/{version}"
 
     # If gh CLI was not used, use direct GitHub REST API with Git token
@@ -343,7 +371,8 @@ def main():
                     version=version,
                     notes_content=full_release_body,
                     exe_paths=[EXE_FILE, LEGACY_EXE_FILE],
-                    token=token
+                    token=token,
+                    is_prerelease=is_prerelease
                 )
             except Exception as e:
                 print(f"  [ERROR] GitHub API upload failed: {e}")

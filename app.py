@@ -155,6 +155,8 @@ APP_TAGLINE = "Sync Smarter. Work Faster. Better Quality."
 
 CURRENT_VERSION = "v2.0.9"
 
+UPDATE_CHANNEL = "stable"  # "stable" (main) or "dev" (Development pre-releases)
+
 GITHUB_REPO = "bishojit-sarker/Path-OrderSync-Pro"
 
 ASSETS_DIR = get_assets_dir()
@@ -1137,15 +1139,22 @@ class WhatsNewDialog(tk.Toplevel):
 
 def check_for_updates(parent=None, silent=True):
 
-    """Checks GitHub Releases and repository main branch for new updates with real-time notifications."""
+    """Checks GitHub Releases for new updates respecting UPDATE_CHANNEL ('stable' vs 'dev')."""
 
     def _worker():
 
         try:
+            channel = globals().get("UPDATE_CHANNEL", "stable")
+            is_dev_channel = (str(channel).lower() == "dev")
+            api_url = (
+                f"https://api.github.com/repos/{GITHUB_REPO}/releases?per_page=10"
+                if is_dev_channel
+                else f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
+            )
 
             req = urllib.request.Request(
 
-                f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest",
+                api_url,
 
                 headers={"User-Agent": "QC-Batch-Loader-Updater"}
 
@@ -1157,7 +1166,21 @@ def check_for_updates(parent=None, silent=True):
 
                 with urllib.request.urlopen(req, timeout=8) as resp:
 
-                    data = json.loads(resp.read().decode("utf-8"))
+                    raw_json = json.loads(resp.read().decode("utf-8"))
+                    if is_dev_channel and isinstance(raw_json, list):
+                        best_rel = None
+                        best_ver = (0, 0, 0)
+                        for rel in raw_json:
+                            if rel.get("draft"):
+                                continue
+                            t_name = str(rel.get("tag_name", "")).strip()
+                            v_tup = parse_version_tuple(t_name)
+                            if v_tup > best_ver:
+                                best_ver = v_tup
+                                best_rel = rel
+                        data = best_rel
+                    elif isinstance(raw_json, dict):
+                        data = raw_json
 
             except Exception:
 
@@ -1185,14 +1208,15 @@ def check_for_updates(parent=None, silent=True):
 
             latest_ver = parse_version_tuple(latest_tag) if latest_tag else (0, 0, 0)
 
-            # Fallback: Only check raw main branch if /releases/latest failed to return a valid release asset
+            # Fallback: Check raw branch app.py only if API failed to return a valid release asset
+            fallback_branch = "Development" if is_dev_channel else "main"
             if not latest_tag or not download_url:
 
                 try:
 
                     raw_req = urllib.request.Request(
 
-                        f"https://raw.githubusercontent.com/{GITHUB_REPO}/main/app.py",
+                        f"https://raw.githubusercontent.com/{GITHUB_REPO}/{fallback_branch}/app.py",
 
                         headers={"User-Agent": "QC-Batch-Loader-Updater"}
 
@@ -1202,7 +1226,7 @@ def check_for_updates(parent=None, silent=True):
 
                         raw_code = raw_resp.read().decode("utf-8")
 
-                    for rline in raw_code.splitlines()[:160]:
+                    for rline in raw_code.splitlines()[:165]:
 
                         if rline.strip().startswith("CURRENT_VERSION"):
 
@@ -1218,9 +1242,9 @@ def check_for_updates(parent=None, silent=True):
 
                                     latest_ver = parse_version_tuple(remote_v)
 
-                                    download_url = f"https://github.com/{GITHUB_REPO}/raw/main/Path_OrderSync_Pro.exe"
+                                    download_url = f"https://github.com/{GITHUB_REPO}/raw/{fallback_branch}/Path_OrderSync_Pro.exe"
 
-                                    release_body = f"🚀 Path OrderSync Pro {latest_tag}\n\nDownloaded directly from the official GitHub repository main branch."
+                                    release_body = f"🚀 Path OrderSync Pro {latest_tag}\n\nDownloaded directly from the official GitHub repository {fallback_branch} branch."
 
                                     break
 
