@@ -7,7 +7,7 @@ import app
 
 class TestV195Features(unittest.TestCase):
     def test_version_bump(self):
-        self.assertIn(app.CURRENT_VERSION, ["v2.0.9", "v2.0.8", "v2.0.7", "v2.0.6", "v2.0.5", "v2.0.4", "v2.0.3", "v2.0.2", "v2.0.1", "v2.0.0", "v1.2.3", "v1.9.5", "v1.9.6", "v1.9.7", "v1.9.8", "v1.9.9", "v1.9.10", "v1.9.11", "v1.9.12", "v1.9.13"])
+        self.assertIn(app.CURRENT_VERSION, ["v2.0.10", "v2.0.9", "v2.0.8", "v2.0.7", "v2.0.6", "v2.0.5", "v2.0.4", "v2.0.3", "v2.0.2", "v2.0.1", "v2.0.0", "v1.2.3", "v1.9.5", "v1.9.6", "v1.9.7", "v1.9.8", "v1.9.9", "v1.9.10", "v1.9.11", "v1.9.12", "v1.9.13"])
         print("✓ Version bump verified: v1.9.5")
 
     def test_cursor_motion_logic_active_vs_dimmed(self):

@@ -153,7 +153,7 @@ APP_NAME = "Path OrderSync Pro"
 
 APP_TAGLINE = "Sync Smarter. Work Faster. Better Quality."
 
-CURRENT_VERSION = "v2.0.9"
+CURRENT_VERSION = "v2.0.10"
 
 UPDATE_CHANNEL = "dev"  # "stable" (main) or "dev" (Development pre-releases)
 
@@ -1528,12 +1528,13 @@ def build_vendor_index(base_path, selected_vendors=None):
 def build_ftp_index(ftp_root):
     """
     Builds an in-memory index of all orders found in the FTP/Synology NAS directory.
-    Scans depth 1 (direct order folders) and depth 2 (batch/account subdirectories).
+    Scans depth 1 (direct order folders) and depth 2 (batch/account subdirectories) in parallel.
     Returns dict: clean_order_id -> folder_path
     """
     index = {}
     if not ftp_root or not os.path.isdir(ftp_root):
         return index
+    depth1_dirs = []
     try:
         for entry in os.scandir(ftp_root):
             if not entry.is_dir():
@@ -1543,19 +1544,30 @@ def build_ftp_index(ftp_root):
             # Depth 1: If entry itself is an order folder (e.g. #459186 or 459186)
             if name.startswith("#") or (clean and clean.isdigit() and len(clean) <= 8):
                 index[clean] = entry.path
-
-            # Depth 2: If entry is a batch or account folder (e.g. 1099192795221)
-            try:
-                for sub in os.scandir(entry.path):
-                    if sub.is_dir():
-                        s_name = sub.name
-                        s_clean = normalize_order_id(s_name)
-                        if s_clean:
-                            index[s_clean] = sub.path
-            except Exception:
-                pass
+            depth1_dirs.append(entry.path)
     except Exception:
-        pass
+        return index
+
+    def _scan_depth2(dir_path):
+        found = []
+        try:
+            for sub in os.scandir(dir_path):
+                if sub.is_dir():
+                    s_clean = normalize_order_id(sub.name)
+                    if s_clean:
+                        found.append((s_clean, sub.path))
+        except Exception:
+            pass
+        return found
+
+    if depth1_dirs:
+        try:
+            with ThreadPoolExecutor(max_workers=12) as pool:
+                for sub_items in pool.map(_scan_depth2, depth1_dirs):
+                    for s_clean, s_path in sub_items:
+                        index[s_clean] = s_path
+        except Exception:
+            pass
     return index
 
 def resolve_target_folder(order_dir):
@@ -4243,7 +4255,7 @@ def fetch_all_releases():
 
     # Only include VERIFIED AVAILABLE releases (active build, local binary, or valid GitHub asset)
 
-    candidate_tags = [CURRENT_VERSION, "v2.0.8", "v2.0.7", "v2.0.6", "v2.0.5", "v2.0.4", "v2.0.3", "v2.0.2", "v2.0.1", "v2.0.0", "v1.2.3", "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
+    candidate_tags = [CURRENT_VERSION, "v2.0.9", "v2.0.8", "v2.0.7", "v2.0.6", "v2.0.5", "v2.0.4", "v2.0.3", "v2.0.2", "v2.0.1", "v2.0.0", "v1.2.3", "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
 
     for t in github_releases:
 
@@ -5573,7 +5585,7 @@ class QCBatchLoaderApp(ctk.CTk):
     def get_ftp_index(self, force_refresh=False):
         """Returns the in-memory FTP/NAS index, refreshing if forced or older than 30 seconds."""
         now = time.time()
-        if force_refresh or not self.ftp_index or (now - getattr(self, "ftp_index_time", 0) > 30):
+        if force_refresh or not self.ftp_index or (now - getattr(self, "ftp_index_time", 0) > 300):
             p = getattr(self, "ftp_path", DEFAULT_FTP_PATH)
             if getattr(self, "ftp_enabled", True) and p and os.path.isdir(p):
                 self.ftp_index = build_ftp_index(p)
@@ -8754,119 +8766,329 @@ class QCBatchLoaderApp(ctk.CTk):
 
             return
 
-        self.status_var.set(f"Resolving {len(orders)} order(s) into sync list...")
-
         selected_v = set(self.selected_vendors) if hasattr(self, "selected_vendors") and self.selected_vendors else None
 
-        vendor_index = build_vendor_index(base_path, selected_vendors=selected_v)
+        detected_vendors = list(getattr(self, "detected_vendors", []) or [])
 
-        full_vendor_index = None
+        ftp_enabled = bool(getattr(self, "ftp_enabled", True))
 
-        kernel32 = ctypes.windll.kernel32 if hasattr(ctypes, "windll") else None
+        ftp_path = getattr(self, "ftp_path", DEFAULT_FTP_PATH)
 
-        added_count = 0
+        self._set_controls_running(True)
 
-        IGNORE_FILES = {"desktop.ini", ".dropbox", ".dropbox.attr", "thumbs.db"}
+        self.status_var.set(f"Resolving {len(orders)} order(s) into sync list...")
 
-        for order_id in orders:
+        threading.Thread(
+            target=self._thread_resolve_sync_list,
+            args=(orders, base_path, selected_v, detected_vendors, ftp_enabled, ftp_path),
+            daemon=True,
+        ).start()
 
-            clean_id = normalize_order_id(order_id)
+    def _thread_resolve_sync_list(self, orders, base_path, selected_v, detected_vendors, ftp_enabled, ftp_path):
 
-            matches = vendor_index.get(clean_id, [])
+        """Background worker: resolves order folders/files without touching Tk widgets."""
 
-            if not matches and selected_v and len(selected_v) < len(self.detected_vendors):
+        try:
 
-                if full_vendor_index is None:
+            vendor_index = build_vendor_index(base_path, selected_vendors=selected_v)
+
+            full_vendor_index = None
+
+            if selected_v and len(selected_v) < len(detected_vendors):
+
+                # Only build the full index if a requested order is not present in the selected vendors.
+                if any(not vendor_index.get(normalize_order_id(o), []) for o in orders):
 
                     full_vendor_index = build_vendor_index(base_path, selected_vendors=None)
 
-                matches = full_vendor_index.get(clean_id, [])
+            kernel32 = ctypes.windll.kernel32 if hasattr(ctypes, "windll") else None
 
-            # Remove previous notfound row if it exists
-            nf_key = f"{clean_id}_notfound"
+            IGNORE_FILES = {"desktop.ini", ".dropbox", ".dropbox.attr", "thumbs.db"}
 
-            # Check FTP / Synology NAS independent match
-            ftp_folder = None
-            if getattr(self, "ftp_enabled", True):
-                ftp_idx = self.get_ftp_index()
-                ftp_folder = ftp_idx.get(clean_id)
-                if ftp_folder and not os.path.isdir(ftp_folder):
-                    ftp_folder = None
+            # Refresh the FTP/NAS index in the worker thread (same 30s cache semantics as get_ftp_index).
+            ftp_index = {}
 
-            if (matches or ftp_folder) and self.tree.exists(nf_key):
-                self.tree.delete(nf_key)
-                self.table_items.pop(nf_key, None)
-                self.resolved_orders.pop(nf_key, None)
+            ftp_index_time = None
 
-            # 1) Handle Dropbox matches (if found in Dropbox)
-            if matches:
-                # Remove any stale FTP-only row for this order ID since Dropbox row now hosts Original (FTP) column
-                stale_ftp_key = f"{clean_id}_ftp"
-                if self.tree.exists(stale_ftp_key):
-                    self.tree.delete(stale_ftp_key)
-                    self.table_items.pop(stale_ftp_key, None)
-                    self.resolved_orders.pop(stale_ftp_key, None)
-                    self.order_checkboxes.pop(stale_ftp_key, None)
+            update_ftp_cache = False
 
-                orig_disp = "📁 Open" if ftp_folder else "-"
+            if ftp_enabled:
+
+                now = time.time()
+
+                if not getattr(self, "ftp_index", None) or (now - getattr(self, "ftp_index_time", 0) > 300):
+
+                    if ftp_path and os.path.isdir(ftp_path):
+
+                        ftp_index = build_ftp_index(ftp_path)
+
+                    else:
+
+                        ftp_index = {}
+
+                    ftp_index_time = now
+
+                    update_ftp_cache = True
+
+                else:
+
+                    ftp_index = self.ftp_index or {}
+
+            results = []
+
+            for order_id in orders:
+
+                clean_id = normalize_order_id(order_id)
+
+                matches = vendor_index.get(clean_id, [])
+
+                if not matches and selected_v and len(selected_v) < len(detected_vendors) and full_vendor_index is not None:
+
+                    matches = full_vendor_index.get(clean_id, [])
+
+                ftp_folder = None
+
+                if ftp_enabled:
+
+                    ftp_folder = ftp_index.get(clean_id)
+
+                    if ftp_folder and not os.path.isdir(ftp_folder):
+
+                        ftp_folder = None
+
+                resolved_matches = []
+
                 for match in matches:
+
                     vendor = match["vendor"]
+
                     order_dir = match["order_dir"]
+
                     folder_path = resolve_target_folder(order_dir)
+
                     file_list, total_size = collect_folder_files(folder_path)
+
                     total_files = len(file_list)
+
                     local_files = 0
+
                     local_bytes = 0
 
                     if kernel32 and file_list:
+
                         for fp in file_list:
+
                             if os.path.basename(fp).lower() in IGNORE_FILES:
+
                                 continue
+
                             try:
+
                                 attrs = kernel32.GetFileAttributesW(fp)
+
                                 if attrs != -1 and not (attrs & FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS) and not (attrs & FILE_ATTRIBUTE_OFFLINE):
+
                                     local_files += 1
+
                                     local_bytes += os.path.getsize(fp)
+
                             except Exception:
+
                                 pass
 
                     files_disp = f"{local_files} / {total_files}"
+
                     disp_size = f"{format_bytes(local_bytes)} / {format_bytes(total_size)}"
 
                     if local_files == total_files and total_files > 0:
+
                         status_text = "Local"
+
                         row_tag = "row_local"
+
                     elif local_files > 0:
+
                         status_text = f"Local ({local_files}/{total_files})"
+
                         row_tag = "row_local"
+
                     else:
+
                         status_text = "Dropbox"
+
                         row_tag = "row_online"
 
+                    resolved_matches.append({
+                        "vendor": vendor,
+                        "folder_path": folder_path,
+                        "total_files": total_files,
+                        "total_size": total_size,
+                        "status_text": status_text,
+                        "row_tag": row_tag,
+                        "files_disp": files_disp,
+                        "disp_size": disp_size,
+                    })
+
+                ftp_only = None
+
+                if not matches and ftp_folder:
+
+                    file_list, total_size = collect_folder_files(ftp_folder)
+
+                    total_files = len(file_list)
+
+                    ftp_only = {
+                        "ftp_folder": ftp_folder,
+                        "total_files": total_files,
+                        "total_size": total_size,
+                        "files_disp": str(total_files),
+                        "disp_size": format_bytes(total_size),
+                    }
+
+                results.append({
+                    "clean_id": clean_id,
+                    "ftp_folder": ftp_folder,
+                    "matches": resolved_matches,
+                    "has_matches": bool(matches),
+                    "ftp_only": ftp_only,
+                })
+
+            self.dispatch_ui(lambda: self._run_apply_sync_list_results(results, ftp_index, ftp_index_time, update_ftp_cache))
+
+        except Exception as exc:
+
+            self.dispatch_ui(lambda: self._handle_sync_list_error(str(exc)))
+
+        finally:
+
+            self.dispatch_ui(lambda: self._set_controls_running(False))
+
+    def _run_apply_sync_list_results(self, results, ftp_index, ftp_index_time, update_ftp_cache):
+
+        """Runs the table update on the main thread and surfaces any apply-time error."""
+
+        try:
+
+            self._apply_sync_list_results(results, ftp_index, ftp_index_time, update_ftp_cache)
+
+        except Exception as exc:
+
+            self._handle_sync_list_error(str(exc))
+
+    def _handle_sync_list_error(self, err_msg):
+
+        """Reports a background sync-list resolution failure without leaving controls stuck."""
+
+        self.status_var.set("Failed to resolve orders into sync list.")
+
+        messagebox.showerror("Sync List Error", f"Could not resolve orders:\n{err_msg}", parent=self)
+
+    def _apply_sync_list_results(self, results, ftp_index, ftp_index_time, update_ftp_cache):
+
+        """Applies resolved sync-list rows to the table on the Tk main thread."""
+
+        if update_ftp_cache:
+
+            self.ftp_index = ftp_index
+
+            self.ftp_index_time = ftp_index_time
+
+        added_count = 0
+
+        for result in results:
+
+            clean_id = result["clean_id"]
+
+            ftp_folder = result["ftp_folder"]
+
+            resolved_matches = result["matches"]
+
+            nf_key = f"{clean_id}_notfound"
+
+            if (result["has_matches"] or ftp_folder) and self.tree.exists(nf_key):
+
+                self.tree.delete(nf_key)
+
+                self.table_items.pop(nf_key, None)
+
+                self.resolved_orders.pop(nf_key, None)
+
+            # 1) Handle Dropbox matches (if found in Dropbox)
+            if result["has_matches"]:
+
+                stale_ftp_key = f"{clean_id}_ftp"
+
+                if self.tree.exists(stale_ftp_key):
+
+                    self.tree.delete(stale_ftp_key)
+
+                    self.table_items.pop(stale_ftp_key, None)
+
+                    self.resolved_orders.pop(stale_ftp_key, None)
+
+                    self.order_checkboxes.pop(stale_ftp_key, None)
+
+                orig_disp = "📁 Open" if ftp_folder else "-"
+
+                for match in resolved_matches:
+
+                    vendor = match["vendor"]
+
+                    folder_path = match["folder_path"]
+
+                    total_files = match["total_files"]
+
+                    total_size = match["total_size"]
+
+                    status_text = match["status_text"]
+
+                    row_tag = match["row_tag"]
+
+                    files_disp = match["files_disp"]
+
+                    disp_size = match["disp_size"]
+
                     item_key = f"{clean_id}_{vendor}"
+
                     # Prevent duplicate rows: remove any existing row for same clean_id and vendor
                     for existing_iid in list(self.tree.get_children()):
+
                         if existing_iid != item_key:
+
                             e_info = self.resolved_orders.get(existing_iid)
+
                             e_vals = self.tree.item(existing_iid, "values")
+
                             e_oid = normalize_order_id(e_info.get("order_id") if e_info else (e_vals[0] if e_vals else ""))
+
                             e_vendor = e_info.get("vendor") if e_info else (e_vals[1] if e_vals and len(e_vals) > 1 else "")
+
                             if e_oid == clean_id and e_vendor == vendor:
+
                                 self.tree.delete(existing_iid)
+
                                 self.table_items.pop(existing_iid, None)
+
                                 self.resolved_orders.pop(existing_iid, None)
+
                                 self.order_checkboxes.pop(existing_iid, None)
 
                     chk = self.order_checkboxes.get(item_key, "☐")
+
                     chk_img = self.chk_checked_img if chk == "☑" else self.chk_unchecked_img
+
                     row_vals = (format_order_id_display(clean_id), vendor, status_text, files_disp, disp_size, "Local", "Cloud", orig_disp, "📁", "Ps")
 
                     if self.tree.exists(item_key):
+
                         self.tree.item(item_key, text="", image=chk_img, values=row_vals, tags=(row_tag,))
+
                     else:
+
                         self.tree.insert("", "end", iid=item_key, text="", image=chk_img, values=row_vals, tags=(row_tag,))
 
                     self.table_items[item_key] = row_vals
+
                     info = {
                         "order_id": clean_id,
                         "vendor": vendor,
@@ -8876,45 +9098,77 @@ class QCBatchLoaderApp(ctk.CTk):
                         "files": total_files,
                         "size_bytes": total_size
                     }
+
                     self.resolved_orders[item_key] = info
+
                     self.resolved_orders[clean_id] = info
+
                     self.resolved_orders[f"#{clean_id}"] = info
+
                     added_count += 1
 
             # 2) Handle FTP-only match (only when order is NOT in Dropbox; Original column opens FTP, Completed is '-')
-            elif ftp_folder:
-                file_list, total_size = collect_folder_files(ftp_folder)
-                total_files = len(file_list)
-                files_disp = str(total_files)
-                disp_size = format_bytes(total_size)
+            elif result["ftp_only"]:
+
+                ftp_only = result["ftp_only"]
+
+                ftp_folder = ftp_only["ftp_folder"]
+
+                total_files = ftp_only["total_files"]
+
+                total_size = ftp_only["total_size"]
+
+                files_disp = ftp_only["files_disp"]
+
+                disp_size = ftp_only["disp_size"]
+
                 status_text = "FTP"
+
                 row_tag = "row_ftp"
+
                 vendor = "Original"
+
                 item_key = f"{clean_id}_ftp"
 
                 # Prevent duplicate FTP rows: remove any existing row for same clean_id and FTP/Original
                 for existing_iid in list(self.tree.get_children()):
+
                     if existing_iid != item_key:
+
                         e_info = self.resolved_orders.get(existing_iid)
+
                         e_vals = self.tree.item(existing_iid, "values")
+
                         e_oid = normalize_order_id(e_info.get("order_id") if e_info else (e_vals[0] if e_vals else ""))
+
                         e_vendor = e_info.get("vendor") if e_info else (e_vals[1] if e_vals and len(e_vals) > 1 else "")
+
                         if e_oid == clean_id and (e_vendor in ("Original", "FTP") or str(existing_iid).endswith("_ftp")):
+
                             self.tree.delete(existing_iid)
+
                             self.table_items.pop(existing_iid, None)
+
                             self.resolved_orders.pop(existing_iid, None)
+
                             self.order_checkboxes.pop(existing_iid, None)
 
                 chk = self.order_checkboxes.get(item_key, "☐")
+
                 chk_img = self.chk_checked_img if chk == "☑" else self.chk_unchecked_img
+
                 row_vals = (format_order_id_display(clean_id), vendor, status_text, files_disp, disp_size, "-", "-", "📁 Open", "-", "-")
 
                 if self.tree.exists(item_key):
+
                     self.tree.item(item_key, text="", image=chk_img, values=row_vals, tags=(row_tag,))
+
                 else:
+
                     self.tree.insert("", "end", iid=item_key, text="", image=chk_img, values=row_vals, tags=(row_tag,))
 
                 self.table_items[item_key] = row_vals
+
                 info = {
                     "order_id": clean_id,
                     "vendor": vendor,
@@ -8925,43 +9179,72 @@ class QCBatchLoaderApp(ctk.CTk):
                     "size_bytes": total_size,
                     "is_ftp": True
                 }
+
                 self.resolved_orders[item_key] = info
+
                 self.resolved_orders[f"{clean_id}_ftp"] = info
+
                 self.resolved_orders[f"{clean_id}_FTP"] = info
+
                 self.resolved_orders[clean_id] = info
+
                 self.resolved_orders[f"#{clean_id}"] = info
+
                 added_count += 1
 
             # 3) Neither Dropbox nor FTP
-            if not matches and not ftp_folder:
+            if not result["has_matches"] and not ftp_folder:
+
                 item_key = f"{clean_id}_notfound"
+
                 for existing_iid in list(self.tree.get_children()):
+
                     if existing_iid != item_key:
+
                         e_info = self.resolved_orders.get(existing_iid)
+
                         e_vals = self.tree.item(existing_iid, "values")
+
                         e_oid = normalize_order_id(e_info.get("order_id") if e_info else (e_vals[0] if e_vals else ""))
+
                         e_status = e_info.get("status") if e_info else (e_vals[2] if e_vals and len(e_vals) > 2 else "")
+
                         if e_oid == clean_id and ("not found" in str(e_status).lower() or str(existing_iid).endswith("_notfound")):
+
                             self.tree.delete(existing_iid)
+
                             self.table_items.pop(existing_iid, None)
+
                             self.resolved_orders.pop(existing_iid, None)
+
                             self.order_checkboxes.pop(existing_iid, None)
 
                 chk = self.order_checkboxes.get(item_key, "☐")
+
                 chk_img = self.chk_checked_img if chk == "☑" else self.chk_unchecked_img
 
                 row_vals = (format_order_id_display(clean_id), "-", "⚠️ Not Found", "0 / 0", "0 B / 0 B", "-", "-", "-", "-", "-")
+
                 if self.tree.exists(item_key):
+
                     self.tree.item(item_key, text="", image=chk_img, values=row_vals, tags=("row_notfound",))
+
                 else:
+
                     self.tree.insert("", "end", iid=item_key, text="", image=chk_img, values=row_vals, tags=("row_notfound",))
+
                 self.table_items[item_key] = row_vals
+
                 info = {"order_id": clean_id, "vendor": "-", "path": None, "status": "⚠️ Not Found", "files": 0, "size_bytes": 0}
+
                 self.resolved_orders[item_key] = info
+
                 self.resolved_orders[clean_id] = info
+
                 added_count += 1
 
         total_cnt = len(self.table_items)
+
         local_cnt = sum(1 for v in self.table_items.values() if len(v) > 2 and "local" in str(v[2]).lower())
 
         if hasattr(self, "total_lbl") and self.total_lbl:
@@ -8979,7 +9262,9 @@ class QCBatchLoaderApp(ctk.CTk):
             self.total_progress.set(local_cnt / max(total_cnt, 1) if total_cnt > 0 else 0.0)
 
         self._reorder_table_by_order_group()
+
         self._update_table_header_metrics()
+
         self._update_action_cell_overlays()
 
         self.status_var.set(f"Added/updated {added_count} order item(s) in sync list.")

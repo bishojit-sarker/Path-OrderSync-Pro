@@ -2,6 +2,16 @@
 
 All notable changes, bug fixes, and feature additions to **Path OrderSync Pro** are documented here.
 
+## [v2.0.10] - 2026-12-08
+
+### ⚡ Faster "Add to Sync List", "Scan Local" & "Refresh":
+- **Parallel NAS/FTP Index Scanning (`build_ftp_index`):**
+  - Replaced sequential depth-2 `os.scandir` over SMB network shares with a 12-worker `ThreadPoolExecutor`, drastically reducing NAS scan time.
+- **5-Minute FTP/NAS Index Cache (`300s`):**
+  - Increased `ftp_index` cache TTL from 30 seconds to 300 seconds (5 minutes) so `Add to sync list`, `Scan Local`, and `Refresh` don't re-scan the entire NAS every 30 seconds.
+
+---
+
 ## [v2.0.9] - 2026-12-02
 
 ### 🛠️ Consistent Icon Loading Across Dev & Standalone User Builds:
