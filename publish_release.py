@@ -132,7 +132,12 @@ def publish_via_github_api(repo, version, notes_content, exe_paths, token, is_pr
         rel_id = release_data["id"]
         print(f"  Release {version} exists on GitHub (ID: {rel_id}). Updating title, channel and release notes...")
         patch_url = f"https://api.github.com/repos/{repo}/releases/{rel_id}"
-        patch_body = json.dumps({"name": title, "body": notes_content, "prerelease": is_prerelease}).encode("utf-8")
+        patch_body = json.dumps({
+            "name": title,
+            "body": notes_content,
+            "prerelease": is_prerelease,
+            "make_latest": "false" if is_prerelease else "true"
+        }).encode("utf-8")
         patch_req = urllib.request.Request(patch_url, data=patch_body, headers=headers, method="PATCH")
         with urllib.request.urlopen(patch_req) as resp:
             release_data = json.loads(resp.read().decode("utf-8"))
@@ -145,7 +150,8 @@ def publish_via_github_api(repo, version, notes_content, exe_paths, token, is_pr
             "name": title,
             "body": notes_content,
             "draft": False,
-            "prerelease": is_prerelease
+            "prerelease": is_prerelease,
+            "make_latest": "false" if is_prerelease else "true"
         }).encode("utf-8")
         create_req = urllib.request.Request(create_url, data=create_body, headers=headers, method="POST")
         with urllib.request.urlopen(create_req) as resp:
