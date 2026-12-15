@@ -2,6 +2,14 @@
 
 All notable changes, bug fixes, and feature additions to **Path OrderSync Pro** are documented here.
 
+## [v2.1.0] - 2026-12-15
+
+### 🚀 Stable Release & Faster NAS/Sync Performance:
+- **Included All `v2.0.10` Performance Improvements:** Parallel 12-worker NAS/FTP scanning (`build_ftp_index`) and 5-minute (`300s`) cache for instant `Add to sync list`, `Scan Local`, and `Refresh`.
+- **Reliable `Latest` Release Promotion:** Updated `publish_release.py` to explicitly set `make_latest: "true"` on `main` stable releases so all users immediately receive update notifications.
+
+---
+
 ## [v2.0.10] - 2026-12-08
 
 ### ⚡ Faster "Add to Sync List", "Scan Local" & "Refresh":
