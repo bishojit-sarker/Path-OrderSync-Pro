@@ -2,6 +2,13 @@
 
 All notable changes, bug fixes, and feature additions to **Path OrderSync Pro** are documented here.
 
+## [v2.1.2] - 2027-01-01
+
+### 🌐 Universal UNC Default Vendor Paths:
+- Updated `DEFAULT_VENDOR_AUTO_PATHS` to use direct UNC network paths (`\\192.168.2.127\Backup\...`) instead of mapped `Z:\` drive paths so every user PC can access auto-downloaded vendor folders without needing drive `Z:` mapped.
+
+---
+
 ## [v2.1.1] - 2027-01-01
 
 ### 🚀 Per-Vendor Auto-Download Folders & `Ready (Auto)` Status:

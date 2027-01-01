@@ -153,7 +153,7 @@ APP_NAME = "Path OrderSync Pro"
 
 APP_TAGLINE = "Sync Smarter. Work Faster. Better Quality."
 
-CURRENT_VERSION = "v2.1.1"
+CURRENT_VERSION = "v2.1.2"
 
 UPDATE_CHANNEL = "dev"  # "stable" (main) or "dev" (Development pre-releases)
 
@@ -1355,12 +1355,12 @@ def auto_detect_dropbox_path():
 DEFAULT_DROPBOX_PATH = auto_detect_dropbox_path()
 DEFAULT_FTP_PATH = r"\\192.168.2.127\Dropbox-SSD\order"
 DEFAULT_VENDOR_AUTO_PATHS = {
-    "clipping_pix": r"Z:\Synology-NAS_1\Dropbox-SSD\Audit_Special\Audit Check\Dropbox Backup\clipping_pix",
-    "creative_path": r"Z:\Synology-NAS_1\Dropbox-SSD\Audit_Special\Audit Check\Dropbox Backup\creative_path",
-    "edgebo": r"Z:\Synology-NAS_1\Dropbox-SSD\Audit_Special\Audit Check\Dropbox Backup\edgebo",
-    "Khandoker_graphics": r"Z:\Synology-NAS_1\Dropbox-SSD\Audit_Special\Audit Check\Dropbox Backup\Khandoker_graphics",
-    "path_subs": r"Z:\Synology-NAS_1\Dropbox-SSD\Audit_Special\Audit Check\Dropbox Backup\path_subs",
-    "perfect_pixel": r"Z:\Synology-NAS_1\Dropbox-SSD\Audit_Special\Audit Check\Dropbox Backup\perfect_pixel",
+    "clipping_pix": r"\\192.168.2.127\Backup\Synology-NAS_1\Dropbox-SSD\Audit_Special\Audit Check\Dropbox Backup\clipping_pix",
+    "creative_path": r"\\192.168.2.127\Backup\Synology-NAS_1\Dropbox-SSD\Audit_Special\Audit Check\Dropbox Backup\creative_path",
+    "edgebo": r"\\192.168.2.127\Backup\Synology-NAS_1\Dropbox-SSD\Audit_Special\Audit Check\Dropbox Backup\edgebo",
+    "Khandoker_graphics": r"\\192.168.2.127\Backup\Synology-NAS_1\Dropbox-SSD\Audit_Special\Audit Check\Dropbox Backup\Khandoker_graphics",
+    "path_subs": r"\\192.168.2.127\Backup\Synology-NAS_1\Dropbox-SSD\Audit_Special\Audit Check\Dropbox Backup\path_subs",
+    "perfect_pixel": r"\\192.168.2.127\Backup\Synology-NAS_1\Dropbox-SSD\Audit_Special\Audit Check\Dropbox Backup\perfect_pixel",
     "pixel_path": r"\\192.168.2.127\Backup\pixel_path",
     "cutout_edge": r"\\192.168.2.127\Backup\cutout_edge",
 }
@@ -4288,7 +4288,7 @@ def fetch_all_releases():
 
     # Only include VERIFIED AVAILABLE releases (active build, local binary, or valid GitHub asset)
 
-    candidate_tags = [CURRENT_VERSION, "v2.1.0", "v2.0.10", "v2.0.9", "v2.0.8", "v2.0.7", "v2.0.6", "v2.0.5", "v2.0.4", "v2.0.3", "v2.0.2", "v2.0.1", "v2.0.0", "v1.2.3", "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
+    candidate_tags = [CURRENT_VERSION, "v2.1.1", "v2.1.0", "v2.0.10", "v2.0.9", "v2.0.8", "v2.0.7", "v2.0.6", "v2.0.5", "v2.0.4", "v2.0.3", "v2.0.2", "v2.0.1", "v2.0.0", "v1.2.3", "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
 
     for t in github_releases:
 
