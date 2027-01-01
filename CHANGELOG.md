@@ -2,6 +2,20 @@
 
 All notable changes, bug fixes, and feature additions to **Path OrderSync Pro** are documented here.
 
+## [v2.1.1] - 2027-01-01
+
+### 🚀 Per-Vendor Auto-Download Folders & `Ready (Auto)` Status:
+- **Per-Vendor Auto-Download Locations (`Settings → Vendor Filter & Selection`):**
+  - Added `Set Auto Folder` / `Clear` controls per vendor with all 8 team vendor locations pre-configured as defaults (`DEFAULT_VENDOR_AUTO_PATHS`).
+- **Smart `Ready (Auto)` Table Routing:**
+  - Automatically checks each vendor's auto-download folder first; matching orders display green `Ready (Auto)` status, keep `Download`/`Transfer` muted as `-`, and open directly via `Completed (Open)` and `Open In (Ps)`.
+- **UNC Path Normalization Fix:**
+  - Normalized network paths with `os.path.normpath()` so `\\192.168.2.127\...` folders open cleanly in Windows Explorer without `[WinError 2]`.
+- **Clean Architecture:**
+  - Removed old `FTP Auto-Download` mode switcher and leftover config keys; `Path OrderSync Pro` stays lightweight and self-contained.
+
+---
+
 ## [v2.1.0] - 2026-12-15
 
 ### 🚀 Stable Release & Faster NAS/Sync Performance:

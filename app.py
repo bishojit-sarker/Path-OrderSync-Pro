@@ -153,7 +153,7 @@ APP_NAME = "Path OrderSync Pro"
 
 APP_TAGLINE = "Sync Smarter. Work Faster. Better Quality."
 
-CURRENT_VERSION = "v2.1.0"
+CURRENT_VERSION = "v2.1.1"
 
 UPDATE_CHANNEL = "dev"  # "stable" (main) or "dev" (Development pre-releases)
 
@@ -1354,6 +1354,16 @@ def auto_detect_dropbox_path():
 
 DEFAULT_DROPBOX_PATH = auto_detect_dropbox_path()
 DEFAULT_FTP_PATH = r"\\192.168.2.127\Dropbox-SSD\order"
+DEFAULT_VENDOR_AUTO_PATHS = {
+    "clipping_pix": r"Z:\Synology-NAS_1\Dropbox-SSD\Audit_Special\Audit Check\Dropbox Backup\clipping_pix",
+    "creative_path": r"Z:\Synology-NAS_1\Dropbox-SSD\Audit_Special\Audit Check\Dropbox Backup\creative_path",
+    "edgebo": r"Z:\Synology-NAS_1\Dropbox-SSD\Audit_Special\Audit Check\Dropbox Backup\edgebo",
+    "Khandoker_graphics": r"Z:\Synology-NAS_1\Dropbox-SSD\Audit_Special\Audit Check\Dropbox Backup\Khandoker_graphics",
+    "path_subs": r"Z:\Synology-NAS_1\Dropbox-SSD\Audit_Special\Audit Check\Dropbox Backup\path_subs",
+    "perfect_pixel": r"Z:\Synology-NAS_1\Dropbox-SSD\Audit_Special\Audit Check\Dropbox Backup\perfect_pixel",
+    "pixel_path": r"\\192.168.2.127\Backup\pixel_path",
+    "cutout_edge": r"\\192.168.2.127\Backup\cutout_edge",
+}
 FTP_PATH_PRESETS = [
     r"\\192.168.2.127\Dropbox-SSD\order",
     r"\\Synology-NAS\Dropbox-SSD\order"
@@ -1367,7 +1377,8 @@ def load_config():
         "dropbox_path": detected_path,
         "last_seen_version": CURRENT_VERSION,
         "ftp_path": DEFAULT_FTP_PATH,
-        "ftp_enabled": True
+        "ftp_enabled": True,
+        "vendor_auto_paths": dict(DEFAULT_VENDOR_AUTO_PATHS)
     }
 
     if os.path.exists(CONFIG_FILE):
@@ -1390,6 +1401,13 @@ def load_config():
                         cfg["ftp_path"] = DEFAULT_FTP_PATH
                     if "ftp_enabled" not in cfg:
                         cfg["ftp_enabled"] = True
+                    if not isinstance(cfg.get("vendor_auto_paths"), dict):
+                        cfg["vendor_auto_paths"] = dict(DEFAULT_VENDOR_AUTO_PATHS)
+                    else:
+                        merged_vp = dict(DEFAULT_VENDOR_AUTO_PATHS)
+                        for k, v in cfg["vendor_auto_paths"].items():
+                            merged_vp[k] = os.path.normpath(v) if v else ""
+                        cfg["vendor_auto_paths"] = merged_vp
 
         except Exception:
 
@@ -1569,6 +1587,21 @@ def build_ftp_index(ftp_root):
         except Exception:
             pass
     return index
+
+def find_vendor_auto_order_folder(vendor, order_id, vendor_auto_paths):
+    """Checks a vendor's configured auto-download directory for <order_id> or #<order_id>."""
+    if not vendor or not order_id or not isinstance(vendor_auto_paths, dict):
+        return None
+    base_dir = (vendor_auto_paths.get(vendor) or "").strip()
+    if not base_dir or not os.path.isdir(base_dir):
+        return None
+    clean_id = normalize_order_id(order_id)
+    for cand_name in (clean_id, f"#{clean_id}"):
+        cand_path = os.path.normpath(os.path.join(base_dir, cand_name))
+        if os.path.isdir(cand_path):
+            return os.path.normpath(resolve_target_folder(cand_path))
+    return None
+
 
 def resolve_target_folder(order_dir):
 
@@ -4255,7 +4288,7 @@ def fetch_all_releases():
 
     # Only include VERIFIED AVAILABLE releases (active build, local binary, or valid GitHub asset)
 
-    candidate_tags = [CURRENT_VERSION, "v2.0.10", "v2.0.9", "v2.0.8", "v2.0.7", "v2.0.6", "v2.0.5", "v2.0.4", "v2.0.3", "v2.0.2", "v2.0.1", "v2.0.0", "v1.2.3", "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
+    candidate_tags = [CURRENT_VERSION, "v2.1.0", "v2.0.10", "v2.0.9", "v2.0.8", "v2.0.7", "v2.0.6", "v2.0.5", "v2.0.4", "v2.0.3", "v2.0.2", "v2.0.1", "v2.0.0", "v1.2.3", "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
 
     for t in github_releases:
 
@@ -4917,6 +4950,68 @@ class SettingsDialog(ctk.CTkToplevel):
                     cb_var.set(v_name == v)
                 self._update_vendor_badge()
                 self.parent._save_selected_vendors()
+
+            auto_paths = self.parent.config_data.setdefault("vendor_auto_paths", {})
+            cur_auto = (auto_paths.get(vendor) or "").strip()
+
+            def _set_auto_path(v=vendor):
+                chosen = filedialog.askdirectory(
+                    title=f"Select Auto-Download Folder for {v}",
+                    initialdir=auto_paths.get(v) or None,
+                    parent=self,
+                )
+                if chosen:
+                    auto_paths[v] = os.path.normpath(chosen)
+                    save_config(self.parent.config_data)
+                    self._rebuild_vendor_list()
+
+            def _clear_auto_path(v=vendor):
+                if v in auto_paths:
+                    auto_paths.pop(v, None)
+                    save_config(self.parent.config_data)
+                    self._rebuild_vendor_list()
+
+            if cur_auto:
+                short_auto = os.path.basename(cur_auto.rstrip("\\/")) or cur_auto
+                btn_clr = ctk.CTkButton(
+                    row,
+                    text="✕",
+                    width=24,
+                    height=24,
+                    command=_clear_auto_path,
+                    font=("Segoe UI", 9, "bold"),
+                    fg_color="transparent",
+                    hover_color="#FEE2E2" if is_light else "#7F1D1D",
+                    text_color=t["danger"],
+                )
+                btn_clr.pack(side="right", padx=(2, 4))
+                btn_auto = ctk.CTkButton(
+                    row,
+                    text=f"📁 {short_auto[:18]}",
+                    width=118,
+                    height=24,
+                    command=_set_auto_path,
+                    font=("Segoe UI", 9),
+                    fg_color="#DCFCE7" if is_light else "#14532D",
+                    hover_color="#BBF7D0" if is_light else "#166534",
+                    text_color="#166534" if is_light else "#BBF7D0",
+                )
+                btn_auto.pack(side="right", padx=(4, 2))
+            else:
+                btn_auto = ctk.CTkButton(
+                    row,
+                    text="Set Auto Folder",
+                    width=96,
+                    height=24,
+                    command=_set_auto_path,
+                    font=("Segoe UI", 9),
+                    fg_color=t.get("btn_secondary_bg", "#ffffff" if is_light else "#1e293b"),
+                    hover_color=t.get("btn_secondary_hover", "#f1f5f9" if is_light else "#334155"),
+                    text_color=t["text_muted"],
+                    border_width=1,
+                    border_color=t["border"],
+                )
+                btn_auto.pack(side="right", padx=(4, 4))
 
             btn_only = ctk.CTkButton(
                 row,
@@ -6123,22 +6218,6 @@ class QCBatchLoaderApp(ctk.CTk):
         )
         self.refresh_local_btn.pack(side="right", padx=(0, 6), pady=4)
 
-        # Mode Switcher: Dropbox Mode | FTP Auto-Download (Tista)
-        saved_mode = self.config_data.get("app_mode", "Dropbox Mode")
-        if saved_mode not in ("Dropbox Mode", "FTP Auto-Download"):
-            saved_mode = "Dropbox Mode"
-        self.app_mode_var = tk.StringVar(value=saved_mode)
-        self.mode_switcher = ctk.CTkSegmentedButton(
-            strip,
-            values=["Dropbox Mode", "FTP Auto-Download"],
-            variable=self.app_mode_var,
-            command=self._switch_app_mode,
-            font=("Segoe UI", 10, "bold"),
-            selected_color=t["primary"],
-            selected_hover_color=t["primary_hover"],
-            height=34
-        )
-        self.mode_switcher.pack(side="left", padx=(4, 8))
 
         # Pill 4 (Right): Search Box moved to top control strip (Point 7 green marked area)
         search_border_col = t["border"]
@@ -7524,7 +7603,9 @@ class QCBatchLoaderApp(ctk.CTk):
             dim_fg = ("#475569" if is_selected else "#64748b") if is_light else "#64748b"
 
             # Status column bold text & exact per-status colors
-            if "local" in status_lower:
+            if "ready (auto)" in status_lower:
+                st_fg = "#16a34a" if is_light else "#4ade80"
+            elif "local" in status_lower:
                 st_fg = local_active_fg
             elif "dropbox" in status_lower or "online" in status_lower:
                 st_fg = cloud_active_fg
@@ -7708,7 +7789,7 @@ class QCBatchLoaderApp(ctk.CTk):
             # Completed Photoshop Icon Overlay (#10) - Active (Local: Blue bg, White Ps) vs Inactive (Dropbox: White bg, Blue Ps)
             val_ps = str(vals[9]).strip() if len(vals) > 9 else "-"
             ps_present = bool(val_ps and val_ps not in ("-", "[ - ]"))
-            ps_active = ps_present and ("local" in status_lower)
+            ps_active = ps_present and ("local" in status_lower or "ready (auto)" in status_lower)
             if box_ps:
                 k_ps = f"{iid}_completed_ps"
                 active_keys.add(k_ps)
@@ -8874,12 +8955,32 @@ class QCBatchLoaderApp(ctk.CTk):
                         ftp_folder = None
 
                 resolved_matches = []
+                vendor_auto_paths = self.config_data.get("vendor_auto_paths", {}) if isinstance(self.config_data.get("vendor_auto_paths"), dict) else {}
+                auto_seen_vendors = set()
 
                 for match in matches:
 
                     vendor = match["vendor"]
 
                     order_dir = match["order_dir"]
+
+                    auto_folder = find_vendor_auto_order_folder(vendor, clean_id, vendor_auto_paths)
+                    if auto_folder:
+                        auto_seen_vendors.add(vendor)
+                        file_list, total_size = collect_folder_files(auto_folder)
+                        total_files = len(file_list)
+                        resolved_matches.append({
+                            "vendor": vendor,
+                            "folder_path": auto_folder,
+                            "total_files": total_files,
+                            "total_size": total_size,
+                            "status_text": "Ready (Auto)",
+                            "row_tag": "row_local",
+                            "files_disp": str(total_files),
+                            "disp_size": format_bytes(total_size),
+                            "is_auto": True,
+                        })
+                        continue
 
                     folder_path = resolve_target_folder(order_dir)
 
@@ -8946,9 +9047,30 @@ class QCBatchLoaderApp(ctk.CTk):
                         "disp_size": disp_size,
                     })
 
+                for auto_vendor in vendor_auto_paths:
+                    if auto_vendor in auto_seen_vendors:
+                        continue
+                    if selected_v and auto_vendor not in selected_v:
+                        continue
+                    auto_folder = find_vendor_auto_order_folder(auto_vendor, clean_id, vendor_auto_paths)
+                    if auto_folder:
+                        file_list, total_size = collect_folder_files(auto_folder)
+                        total_files = len(file_list)
+                        resolved_matches.append({
+                            "vendor": auto_vendor,
+                            "folder_path": auto_folder,
+                            "total_files": total_files,
+                            "total_size": total_size,
+                            "status_text": "Ready (Auto)",
+                            "row_tag": "row_local",
+                            "files_disp": str(total_files),
+                            "disp_size": format_bytes(total_size),
+                            "is_auto": True,
+                        })
+
                 ftp_only = None
 
-                if not matches and ftp_folder:
+                if not resolved_matches and ftp_folder:
 
                     file_list, total_size = collect_folder_files(ftp_folder)
 
@@ -8966,7 +9088,7 @@ class QCBatchLoaderApp(ctk.CTk):
                     "clean_id": clean_id,
                     "ftp_folder": ftp_folder,
                     "matches": resolved_matches,
-                    "has_matches": bool(matches),
+                    "has_matches": bool(resolved_matches),
                     "ftp_only": ftp_only,
                 })
 
@@ -9094,7 +9216,9 @@ class QCBatchLoaderApp(ctk.CTk):
 
                     chk_img = self.chk_checked_img if chk == "☑" else self.chk_unchecked_img
 
-                    row_vals = (format_order_id_display(clean_id), vendor, status_text, files_disp, disp_size, "Local", "Cloud", orig_disp, "📁", "Ps")
+                    loc_txt = "-" if match.get("is_auto") else "Local"
+                    cld_txt = "-" if match.get("is_auto") else "Cloud"
+                    row_vals = (format_order_id_display(clean_id), vendor, status_text, files_disp, disp_size, loc_txt, cld_txt, orig_disp, "📁", "Ps")
 
                     if self.tree.exists(item_key):
 
@@ -10841,7 +10965,7 @@ class QCBatchLoaderApp(ctk.CTk):
 
             try:
 
-                os.startfile(target_path)
+                os.startfile(os.path.normpath(target_path))
 
                 order_name = (info.get("order_id") if info else "") or self._get_clean_order_id(item_id)
                 label = "Original (FTP)" if target == "original" else "Completed (Dropbox)"
@@ -11112,417 +11236,6 @@ class QCBatchLoaderApp(ctk.CTk):
         self._start_refresh_animation()
         self.status_var.set(f"Scanning local orders across {len(target_vendors)} vendor(s)...")
         threading.Thread(target=self._thread_scan_local_orders, args=(base_path, target_vendors), daemon=True).start()
-
-    def _switch_app_mode(self, mode_value):
-        """Switches cleanly between Dropbox Mode and FTP Auto-Download (Tista) Mode."""
-        mode_value = str(mode_value or "Dropbox Mode")
-        self.config_data["app_mode"] = mode_value
-        save_config(self.config_data)
-        if mode_value == "FTP Auto-Download":
-            if not hasattr(self, "ftp_mode_frame") or not self.ftp_mode_frame.winfo_exists():
-                self._build_ftp_mode_panel()
-            if hasattr(self, "body_container") and self.body_container.winfo_exists():
-                self.body_container.pack_forget()
-            self.ftp_mode_frame.pack(side="top", fill="both", expand=True, padx=16, pady=(4, 16))
-            self._refresh_tista_ftp_state()
-        else:
-            if hasattr(self, "ftp_mode_frame") and self.ftp_mode_frame.winfo_exists():
-                self.ftp_mode_frame.pack_forget()
-            if hasattr(self, "body_container") and self.body_container.winfo_exists():
-                self.body_container.pack(side="top", fill="both", expand=True, padx=16, pady=(4, 16))
-
-    def _build_ftp_mode_panel(self):
-        """Builds the simple Dropbox -> Shared FTP Completed Files Auto-Copy panel."""
-        t = self.theme
-        self.ftp_mode_frame = ctk.CTkFrame(
-            self,
-            fg_color=t["bg_card"],
-            corner_radius=12,
-            border_width=1,
-            border_color=t["border"]
-        )
-
-        # Row 1: Destination Shared FTP Root
-        top = ctk.CTkFrame(self.ftp_mode_frame, fg_color="transparent")
-        top.pack(fill="x", padx=16, pady=(14, 8))
-
-        ctk.CTkLabel(top, text="Shared FTP Folder:", font=("Segoe UI", 10.5, "bold"), text_color=t["text_main"]).pack(side="left", padx=(0, 6))
-        default_root = (
-            self.config_data.get("tista_download_root")
-            or r"Z:\Synology-NAS_1\Dropbox-SSD\Audit_Special\Audit Check\Completed Orders"
-        )
-        self.tista_root_var = tk.StringVar(value=default_root)
-        ctk.CTkEntry(top, textvariable=self.tista_root_var, width=420, height=32).pack(side="left", padx=(0, 6))
-        ctk.CTkButton(top, text="Browse", width=72, height=32, command=self._browse_tista_download_root).pack(side="left", padx=(0, 12))
-
-        ctk.CTkButton(top, text="Copy Completed to FTP", width=165, height=32, fg_color=t["primary"], hover_color=t["primary_hover"], font=("Segoe UI", 10.5, "bold"), command=self._start_ftp_copy_from_dropbox).pack(side="right", padx=(6, 0))
-        ctk.CTkButton(top, text="Refresh", width=80, height=32, command=self._refresh_tista_ftp_state).pack(side="right")
-
-        # Row 2: Order IDs input + Status
-        mid = ctk.CTkFrame(self.ftp_mode_frame, fg_color="transparent")
-        mid.pack(fill="x", padx=16, pady=(0, 8))
-
-        ctk.CTkLabel(mid, text="Order IDs (space/comma/line):", font=("Segoe UI", 10, "bold"), text_color=t["text_main"]).pack(side="left", padx=(0, 6))
-        self.ftp_order_ids_entry = ctk.CTkEntry(mid, placeholder_text="e.g. 462884, 462885, 462886", width=340, height=30)
-        self.ftp_order_ids_entry.pack(side="left", padx=(0, 8))
-        ctk.CTkButton(mid, text="Use Left Panel IDs", width=128, height=30, command=self._copy_left_ids_to_ftp_box).pack(side="left", padx=(0, 8))
-        ctk.CTkButton(mid, text="Open Selected Folder", width=145, height=30, command=self._open_selected_tista_folder).pack(side="right")
-
-        # Row 2b: Path Monitor DB Read-Only Sync + Auto-Poll
-        db_row = ctk.CTkFrame(self.ftp_mode_frame, fg_color="transparent")
-        db_row.pack(fill="x", padx=16, pady=(0, 8))
-
-        ctk.CTkLabel(db_row, text="Path Monitor DB (Read-Only):", font=("Segoe UI", 10, "bold"), text_color=t["text_main"]).pack(side="left", padx=(0, 6))
-        default_db = self.config_data.get(
-            "path_monitor_db",
-            r"D:\Audit\Development Test\Path Monitor Dev\data\orders.db",
-        )
-        self.monitor_db_var = tk.StringVar(value=default_db)
-        ctk.CTkEntry(db_row, textvariable=self.monitor_db_var, width=390, height=30).pack(side="left", padx=(0, 6))
-        ctk.CTkButton(db_row, text="Browse DB", width=82, height=30, command=self._browse_monitor_db).pack(side="left", padx=(0, 8))
-        ctk.CTkButton(
-            db_row,
-            text="Sync from Monitor DB",
-            width=155,
-            height=30,
-            fg_color=t["success"],
-            font=("Segoe UI", 10, "bold"),
-            command=self._sync_from_monitor_db,
-        ).pack(side="left", padx=(0, 10))
-        self.monitor_auto_sync_var = tk.BooleanVar(value=False)
-        ctk.CTkSwitch(
-            db_row,
-            text="Auto-Sync (60s)",
-            variable=self.monitor_auto_sync_var,
-            command=self._toggle_monitor_auto_sync,
-            font=("Segoe UI", 10, "bold"),
-        ).pack(side="left")
-
-        status_row = ctk.CTkFrame(self.ftp_mode_frame, fg_color="transparent")
-        status_row.pack(fill="x", padx=16, pady=(0, 8))
-        self.tista_worker_status_lbl = ctk.CTkLabel(
-            status_row,
-            text="Ready — copies Completed files from Path Dropbox to Shared FTP (skips duplicates).",
-            font=("Segoe UI", 10),
-            text_color=t["text_muted"]
-        )
-        self.tista_worker_status_lbl.pack(side="left")
-
-        # Row 3: Live Status Table
-        tbl_frame = ctk.CTkFrame(self.ftp_mode_frame, fg_color="transparent")
-        tbl_frame.pack(fill="both", expand=True, padx=16, pady=(0, 14))
-        cols = ("order_id", "vendor", "status", "files", "size", "updated", "error")
-        self.tista_tree = ttk.Treeview(tbl_frame, columns=cols, show="headings", selectmode="browse")
-        for col, title, w in (
-            ("order_id", "Order ID", 100),
-            ("vendor", "Vendor", 170),
-            ("status", "Status", 120),
-            ("files", "Files Copied", 100),
-            ("size", "Total Size", 110),
-            ("updated", "Updated", 150),
-            ("error", "Note", 240),
-        ):
-            self.tista_tree.heading(col, text=title, anchor="w")
-            self.tista_tree.column(col, width=w, minwidth=60, anchor="w")
-        vsb = ttk.Scrollbar(tbl_frame, orient="vertical", command=self.tista_tree.yview)
-        self.tista_tree.configure(yscrollcommand=vsb.set)
-        self.tista_tree.pack(side="left", fill="both", expand=True)
-        vsb.pack(side="right", fill="y")
-
-    def _browse_monitor_db(self):
-        chosen = filedialog.askopenfilename(
-            title="Select Path Monitor orders.db",
-            filetypes=[("SQLite DB", "*.db"), ("All files", "*.*")],
-            parent=self,
-        )
-        if chosen:
-            self.monitor_db_var.set(chosen)
-            self.config_data["path_monitor_db"] = chosen
-            save_config(self.config_data)
-
-    def _toggle_monitor_auto_sync(self):
-        if getattr(self, "monitor_auto_sync_var", None) and self.monitor_auto_sync_var.get():
-            self._sync_from_monitor_db()
-            self._schedule_monitor_auto_sync()
-        else:
-            job = getattr(self, "_monitor_auto_sync_job", None)
-            if job:
-                try:
-                    self.after_cancel(job)
-                except Exception:
-                    pass
-                self._monitor_auto_sync_job = None
-
-    def _schedule_monitor_auto_sync(self):
-        job = getattr(self, "_monitor_auto_sync_job", None)
-        if job:
-            try:
-                self.after_cancel(job)
-            except Exception:
-                pass
-        if getattr(self, "monitor_auto_sync_var", None) and self.monitor_auto_sync_var.get():
-            self._monitor_auto_sync_job = self.after(60000, self._run_monitor_auto_sync_tick)
-
-    def _run_monitor_auto_sync_tick(self):
-        if not (getattr(self, "monitor_auto_sync_var", None) and self.monitor_auto_sync_var.get()):
-            return
-        self._sync_from_monitor_db(silent=True)
-        self._schedule_monitor_auto_sync()
-
-    def _read_fulfilled_ids_from_monitor_db(self, db_path):
-        """Reads fulfilled / scheduled_fulfillment order IDs strictly Read-Only from Path Monitor SQLite DB."""
-        import sqlite3
-        from pathlib import Path
-        uri = Path(db_path).resolve().as_uri() + "?mode=ro"
-        statuses = ("fulfilled", "fulfillment", "scheduled fulfillment", "scheduled_fulfillment", "scheduled", "completed")
-        conn = sqlite3.connect(uri, uri=True, timeout=5)
-        try:
-            placeholders = ",".join("?" for _ in statuses)
-            cur = conn.execute(
-                f"SELECT order_id FROM orders WHERE LOWER(status) IN ({placeholders})",
-                statuses,
-            )
-            ids = []
-            for (raw_oid,) in cur.fetchall():
-                clean = normalize_order_id(str(raw_oid or ""))
-                if clean and clean not in ids:
-                    ids.append(clean)
-            return ids
-        finally:
-            conn.close()
-
-    def _sync_from_monitor_db(self, silent=False):
-        db_path = (self.monitor_db_var.get() or "").strip() if hasattr(self, "monitor_db_var") else ""
-        if not db_path or not os.path.isfile(db_path):
-            if not silent:
-                messagebox.showwarning("DB Not Found", f"Path Monitor orders.db not found:\n{db_path}", parent=self)
-            return
-        ftp_root = (self.tista_root_var.get() or "").strip()
-        if not ftp_root:
-            if not silent:
-                messagebox.showwarning("Missing Folder", "Please select a Shared FTP Folder first.", parent=self)
-            return
-        base_path = self.path_var.get() if hasattr(self, "path_var") else self.config_data.get("dropbox_path") or DEFAULT_DROPBOX_PATH
-        if not base_path or not os.path.isdir(base_path):
-            if not silent:
-                messagebox.showwarning("Invalid Dropbox Path", "Please configure a valid Dropbox Root path first.", parent=self)
-            return
-        self.config_data["path_monitor_db"] = db_path
-        self.config_data["tista_download_root"] = ftp_root
-        save_config(self.config_data)
-        try:
-            orders = self._read_fulfilled_ids_from_monitor_db(db_path)
-        except Exception as exc:
-            if not silent:
-                messagebox.showerror("DB Read Error", f"Could not read Path Monitor DB:\n{exc}", parent=self)
-            else:
-                self.tista_worker_status_lbl.configure(text=f"Monitor DB read error: {exc}")
-            return
-        if not orders:
-            self.tista_worker_status_lbl.configure(text="Monitor DB checked — no fulfilled / scheduled orders found.")
-            return
-        self.ftp_order_ids_entry.delete(0, "end")
-        self.ftp_order_ids_entry.insert(0, ", ".join(orders))
-        selected_v = set(self.selected_vendors) if hasattr(self, "selected_vendors") and self.selected_vendors else None
-        self.tista_worker_status_lbl.configure(text=f"Synced {len(orders)} order(s) from Monitor DB — copying Completed files to FTP...")
-        threading.Thread(
-            target=self._thread_copy_completed_to_ftp,
-            args=(orders, base_path, selected_v, ftp_root),
-            daemon=True,
-        ).start()
-
-    def _copy_left_ids_to_ftp_box(self):
-        orders, _ = self._parse_order_ids()
-        if orders:
-            self.ftp_order_ids_entry.delete(0, "end")
-            self.ftp_order_ids_entry.insert(0, ", ".join(orders))
-        else:
-            messagebox.showinfo("No Order IDs", "No Order IDs found in the left panel.", parent=self)
-
-    def _browse_tista_download_root(self):
-        chosen = filedialog.askdirectory(initialdir=self.tista_root_var.get() or None, parent=self)
-        if chosen:
-            self.tista_root_var.set(chosen)
-            self.config_data["tista_download_root"] = chosen
-            save_config(self.config_data)
-
-    def _start_ftp_copy_from_dropbox(self):
-        ftp_root = (self.tista_root_var.get() or "").strip()
-        if not ftp_root:
-            messagebox.showwarning("Missing Folder", "Please select a Shared FTP Folder first.", parent=self)
-            return
-        base_path = self.path_var.get() if hasattr(self, "path_var") else self.config_data.get("dropbox_path") or DEFAULT_DROPBOX_PATH
-        if not base_path or not os.path.isdir(base_path):
-            messagebox.showwarning("Invalid Dropbox Path", "Please configure a valid Dropbox Root path first.", parent=self)
-            return
-        raw_ids = (self.ftp_order_ids_entry.get() or "").strip()
-        if not raw_ids:
-            orders, _ = self._parse_order_ids()
-        else:
-            orders = []
-            for tok in re.split(r"[\s,;]+", raw_ids):
-                clean = normalize_order_id(tok)
-                if clean and clean not in orders:
-                    orders.append(clean)
-        if not orders:
-            messagebox.showwarning("No Order IDs", "Please enter at least one Order ID (or paste them in the left panel).", parent=self)
-            return
-
-        self.config_data["tista_download_root"] = ftp_root
-        save_config(self.config_data)
-        selected_v = set(self.selected_vendors) if hasattr(self, "selected_vendors") and self.selected_vendors else None
-        self.tista_worker_status_lbl.configure(text=f"Copying {len(orders)} order(s) from Dropbox to Shared FTP...")
-        threading.Thread(
-            target=self._thread_copy_completed_to_ftp,
-            args=(orders, base_path, selected_v, ftp_root),
-            daemon=True,
-        ).start()
-
-    def _thread_copy_completed_to_ftp(self, orders, base_path, selected_v, ftp_root):
-        IGNORE_FILES = {"desktop.ini", ".dropbox", ".dropbox.attr", "thumbs.db"}
-        state_path = os.path.join(ftp_root, "_ordersync_ftp_state.json")
-        state = {"orders": {}, "last_run": datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
-        if os.path.isfile(state_path):
-            try:
-                with open(state_path, "r", encoding="utf-8") as fh:
-                    loaded = json.load(fh)
-                    if isinstance(loaded, dict):
-                        state = loaded
-            except Exception:
-                pass
-        orders_state = state.setdefault("orders", {})
-        vendor_index = build_vendor_index(base_path, selected_vendors=selected_v)
-
-        for oid in orders:
-            clean_oid = normalize_order_id(oid)
-            matches = vendor_index.get(clean_oid, [])
-            now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            if not matches:
-                orders_state[clean_oid] = {
-                    "vendors": {
-                        "-": {
-                            "status": "not_found",
-                            "files_copied": 0,
-                            "total_bytes": 0,
-                            "updated_at": now_str,
-                            "note": "Order not found in selected Dropbox vendors",
-                        }
-                    }
-                }
-                continue
-
-            o_entry = orders_state.setdefault(clean_oid, {"vendors": {}})
-            v_map = o_entry.setdefault("vendors", {})
-            for m_item in matches:
-                v_name = m_item[0] if isinstance(m_item, (list, tuple)) else m_item.get("vendor", "Unknown")
-                order_dir = m_item[1] if isinstance(m_item, (list, tuple)) else m_item.get("path", "")
-                if not order_dir or not os.path.isdir(order_dir):
-                    continue
-                src_dir = resolve_target_folder(order_dir)
-                if not src_dir or not os.path.isdir(src_dir):
-                    src_dir = order_dir
-                dest_dir = os.path.join(ftp_root, clean_oid, v_name)
-                os.makedirs(dest_dir, exist_ok=True)
-                copied = 0
-                skipped = 0
-                total_bytes = 0
-                err_msg = ""
-                try:
-                    for r_dir, _, files in os.walk(src_dir):
-                        for fn in files:
-                            if fn.lower() in IGNORE_FILES:
-                                continue
-                            src_fp = os.path.join(r_dir, fn)
-                            rel = os.path.relpath(src_fp, src_dir)
-                            dst_fp = os.path.join(dest_dir, rel)
-                            os.makedirs(os.path.dirname(dst_fp), exist_ok=True)
-                            try:
-                                s_size = os.path.getsize(src_fp)
-                            except OSError:
-                                s_size = 0
-                            if os.path.isfile(dst_fp) and os.path.getsize(dst_fp) == s_size and s_size > 0:
-                                skipped += 1
-                                total_bytes += s_size
-                                continue
-                            shutil.copy2(src_fp, dst_fp)
-                            copied += 1
-                            total_bytes += s_size
-                    st_lbl = "completed" if copied > 0 else ("already_exists" if skipped > 0 else "empty")
-                    note = f"Copied {copied}, skipped {skipped} existing"
-                except Exception as exc:
-                    st_lbl = "failed"
-                    err_msg = str(exc)
-                    note = err_msg
-                v_map[v_name] = {
-                    "status": st_lbl,
-                    "files_copied": copied + skipped,
-                    "total_bytes": total_bytes,
-                    "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                    "note": note,
-                }
-            state["last_run"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            try:
-                os.makedirs(ftp_root, exist_ok=True)
-                tmp_p = state_path + ".tmp"
-                with open(tmp_p, "w", encoding="utf-8") as fh:
-                    json.dump(state, fh, indent=2, ensure_ascii=False)
-                os.replace(tmp_p, state_path)
-            except Exception:
-                pass
-            self.dispatch_ui(self._refresh_tista_ftp_state)
-
-        self.dispatch_ui(lambda: self.tista_worker_status_lbl.configure(text=f"Done! Synced {len(orders)} order(s) to {ftp_root}"))
-
-    def _save_tista_ftp_config(self):
-        self._start_ftp_copy_from_dropbox()
-
-    def _refresh_tista_ftp_state(self):
-        if not hasattr(self, "tista_tree") or not self.tista_tree.winfo_exists():
-            return
-        root = (self.tista_root_var.get() or "").strip()
-        state_path = os.path.join(root, "_ordersync_ftp_state.json")
-        self.tista_tree.delete(*self.tista_tree.get_children())
-        if not os.path.isfile(state_path):
-            self.tista_worker_status_lbl.configure(text="Ready — no FTP copy history yet in this folder.")
-            return
-        try:
-            with open(state_path, "r", encoding="utf-8") as fh:
-                st = json.load(fh)
-            last_run = st.get("last_run") or "-"
-            self.tista_worker_status_lbl.configure(text=f"Last Sync: {last_run}  |  Folder: {root}")
-            for oid, o_info in (st.get("orders") or {}).items():
-                for v_name, v_info in (o_info.get("vendors") or {}).items():
-                    self.tista_tree.insert("", "end", values=(
-                        f"#{oid}",
-                        v_name,
-                        v_info.get("status", "pending"),
-                        v_info.get("files_copied", 0),
-                        format_bytes(v_info.get("total_bytes", 0)),
-                        v_info.get("updated_at", ""),
-                        v_info.get("note", ""),
-                    ))
-        except Exception as exc:
-            self.tista_worker_status_lbl.configure(text=f"Read error: {exc}")
-
-    def _open_selected_tista_folder(self):
-        if not hasattr(self, "tista_tree"):
-            return
-        sel = self.tista_tree.selection()
-        if not sel:
-            return
-        vals = self.tista_tree.item(sel[0], "values")
-        if len(vals) < 2:
-            return
-        oid = str(vals[0]).lstrip("#")
-        vendor = str(vals[1])
-        root = (self.tista_root_var.get() or "").strip()
-        target = os.path.join(root, oid, vendor)
-        if os.path.isdir(target):
-            os.startfile(target)
-        elif os.path.isdir(os.path.join(root, oid)):
-            os.startfile(os.path.join(root, oid))
-        else:
-            messagebox.showinfo("Folder Not Found", f"Folder does not exist yet:\n{target}", parent=self)
 
     def _update_leftover_badge(self):
         if threading.current_thread() is not threading.main_thread():
