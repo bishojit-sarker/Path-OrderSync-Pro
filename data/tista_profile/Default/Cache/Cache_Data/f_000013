@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Tista - Dashboard</title>
+<meta name="description" content="app_description">
+<link rel="icon" type="image/x-icon" href="/assets/favicon-730fd7058791a15c90b468ccc629da315723ebaa4d30cd232c4de1cef1b8bff4.ico" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Tista">
+<meta name="theme-color" content="#54bab9">
+<meta name="csrf-param" content="authenticity_token" />
+<meta name="csrf-token" content="EJ0_w5U66N6g6M51Nj0GQleEuYr61xqqA76BbrWx8u-XQGoHIapwqPnRLrilFPp4cXPohawLudZASFLcnSOucA" />
+  <meta name="vapid-public-key" content="BCzyxEppahoSjgeeuf3jOfTWrlUcIJCyA2xQsHTmjFAmGEYI9UXba3OM-RFF3JAlbb-F60eGvdARJXBcdQjWMvM=">
+<meta name="csp-nonce" />
+<link rel="stylesheet" href="/assets/application-7dfab5ee12a38eec1045b4a58f884e257b10f6fb581efc9f376e400a9f51dcb1.css" media="all" data-turbo-track="reload" />
+<script type="importmap" data-turbo-track="reload">{
+  "imports": {
+    "application": "/assets/application-7ec8e5a115bae9ecaadf5823ac08122aa59e21423a81d988e0f86c309c63dfc5.js",
+    "@hotwired/turbo-rails": "/assets/turbo.min-4cfe7c6aaeb9120821760aa53763dff54fbc561e500da6482fc43c54c7384929.js",
+    "@hotwired/stimulus": "/assets/stimulus.min-d03cf1dff41d6c5698ec2c5d6a501615a7a33754dbeef8d1edd31c928d17c652.js",
+    "@hotwired/stimulus-loading": "/assets/stimulus-loading-1fc59770fb1654500044afd3f5f6d7d00800e5be36746d55b94a2963a7a228aa.js",
+    "@rails/actioncable": "/assets/actioncable.esm-e01089c3ec4fe7817fa9abcad06cab6bdc387f95f0ca6aab4bf7ba7537f70690.js",
+    "@rails/activestorage": "/assets/activestorage.esm-01f58a45d77495cdfbdfcc872902a430426c4391634ec9c3da5f69fbf8418492.js",
+    "bootstrap": "https://ga.jspm.io/npm:bootstrap@5.2.3/dist/js/bootstrap.esm.js",
+    "@popperjs/core": "https://ga.jspm.io/npm:@popperjs/core@2.11.8/lib/index.js",
+    "jquery": "https://ga.jspm.io/npm:jquery@3.6.1/dist/jquery.js",
+    "flatpickr": "https://ga.jspm.io/npm:flatpickr@4.6.13/dist/esm/index.js",
+    "chart.js": "https://ga.jspm.io/npm:chart.js@4.5.1/dist/chart.js",
+    "@kurkle/color": "https://ga.jspm.io/npm:@kurkle/color@0.3.4/dist/color.esm.js",
+    "channels/consumer": "/assets/channels/consumer-cd0db4239cc9dfd1c5646d7a07967e880e672772bff7d397334c4c7700e59f09.js",
+    "channels": "/assets/channels/index-fc757fb56983bb2dfc6d81b340f1d336aa178a1e4058a6c00deb10e3518598a9.js",
+    "controllers/ability_permissions_controller": "/assets/controllers/ability_permissions_controller-042311ce34fd5194a643c0a60cb0c642144404116bf72c2f2f6e6c9309718da8.js",
+    "controllers/application": "/assets/controllers/application-368d98631bccbf2349e0d4f8269afb3fe9625118341966de054759d96ea86c7e.js",
+    "controllers/assign_controller": "/assets/controllers/assign_controller-5704ed9e2635c435ccde41f90c50caf087c2394f89367f6c20f622e6e082d8b9.js",
+    "controllers/assignment_dispute_form_controller": "/assets/controllers/assignment_dispute_form_controller-2fda05a3019a09de041de0ab58a178b64cb5987933044612225bb559b1565603.js",
+    "controllers/assignment_timer_controller": "/assets/controllers/assignment_timer_controller-d2eb022c53a0cd73945aaf59d5b8da70263f74e95fe70445538a03396ad742c2.js",
+    "controllers/attachment_preview_controller": "/assets/controllers/attachment_preview_controller-377b43632de69c8c1af9503a372c9908fccea9d5a60e8f71a0a899e918547235.js",
+    "controllers/auto_submit_form_controller": "/assets/controllers/auto_submit_form_controller-bcf4290a19aec45f1f841c886f3933afcb53d06e8160e9e26b6d6623ae397c2e.js",
+    "controllers/bell_wobble_controller": "/assets/controllers/bell_wobble_controller-cc6426acc3f95cf0e4211e77c70d7756b87676d5e757dec08d4ad248b909be54.js",
+    "controllers/bidding_admin_controller": "/assets/controllers/bidding_admin_controller-3576c1b5f8c201fd127ae07dadf6c45b09c0076b186734d73478a8a79f25ce26.js",
+    "controllers/bidding_countdown_controller": "/assets/controllers/bidding_countdown_controller-c1a8e3a0bc076782968cbe2ac6b6cfe7f2adf4f8994c78f9e29af462c44e3a46.js",
+    "controllers/chat_composer_controller": "/assets/controllers/chat_composer_controller-d1aee430312bff02b3f4ecd2d5255cbaf2cc3534735be024a907fc82eb24de78.js",
+    "controllers/chat_sidebar_controller": "/assets/controllers/chat_sidebar_controller-c0334b529d05243a20e8a0123843f834e1f17229d4e3c6d1b97f209ffaaafe93.js",
+    "controllers/chat_thread_controller": "/assets/controllers/chat_thread_controller-29e06b105ab5f016659957382e5c910f79183bc54c52034536cf77dc2e5f8812.js",
+    "controllers/checkbox_controller": "/assets/controllers/checkbox_controller-b786e0c2821adf861750867c673f3fd8471287511dba39b6c3218485b1ba11c2.js",
+    "controllers/clipboard_controller": "/assets/controllers/clipboard_controller-b9e8d89a4a6c9c5b9b5b84a7440f9304785c8ecd0aaa94c40b31c50ac0b361d2.js",
+    "controllers/clipboard_copy_controller": "/assets/controllers/clipboard_copy_controller-f234706a95f63eb6ef988cdd75d2e3c8da7e46891dbd891e9f742a0f828800e9.js",
+    "controllers/common_methods": "/assets/controllers/common_methods-758163ca0c7eef21f992fd1a57aabc366117ef10f712d1b9f5f29fd90ea4a840.js",
+    "controllers/confirm_controller": "/assets/controllers/confirm_controller-9109dea51bf727b5fa8d3d7df09bcadc52fd4db3161960cf2da71cf5a826196f.js",
+    "controllers/customers_controller": "/assets/controllers/customers_controller-801143885f5f32d4a5e377b834fd8b57d12176df2290532bab3d5235f37b1cc9.js",
+    "controllers/dashboard_controller": "/assets/controllers/dashboard_controller-1af8b2887f0b69effee7022e0dc86b66ff8c5a775cded1ea4808e0e0119f843b.js",
+    "controllers/desktop_push_controller": "/assets/controllers/desktop_push_controller-bcce85d80c55d30504a42d36d66255f52108abfcec4f103c194c3342d336acb2.js",
+    "controllers/development/icons_controller": "/assets/controllers/development/icons_controller-7defc3e1fb3ba1e2ae62128b3233c3af25b3364490da986026248ea1ab04efdb.js",
+    "controllers/filter_controller": "/assets/controllers/filter_controller-af75f8b3eac740b60253cc28951b02bcd7ec77c84b1b3dc8cd323445df217fd1.js",
+    "controllers/history_controller": "/assets/controllers/history_controller-64f3d45466eaf7e3af19f1c7e1c20622a35519a3dcbd5ecc5ca83bcc4a849822.js",
+    "controllers": "/assets/controllers/index-2db729dddcc5b979110e98de4b6720f83f91a123172e87281d5a58410fc43806.js",
+    "controllers/inline_edit_form_controller": "/assets/controllers/inline_edit_form_controller-49766e565396d51c18399e9d856f5dd112dc23aed22b5a3f37d78b4dc3a9bd1d.js",
+    "controllers/linked_slider_input_controller": "/assets/controllers/linked_slider_input_controller-bf41774c85df9a5d6d6362cb652e63fb6664547e5894e979a907876cdcb6f217.js",
+    "controllers/location_intelligence_controller": "/assets/controllers/location_intelligence_controller-4a39197a1c65f473ec447a4599384aec9ad15f5aefd625509571c599ac06ca2e.js",
+    "controllers/manage_service_categories_controller": "/assets/controllers/manage_service_categories_controller-a34aa9951586b674efcda2693a05c87dc2880ace2ac6a177b0c63a4ba2f88f62.js",
+    "controllers/manage_service_packages_controller": "/assets/controllers/manage_service_packages_controller-b8918f6c8d5237c7f8a064257acb81e6ee50f40c386050035ab057f183c8be9d.js",
+    "controllers/manual_interpret_controller": "/assets/controllers/manual_interpret_controller-d67e5adecdbeb78b3d2a3d0750dde4131ddcaca8b5d48aebdd2016cc2412df8e.js",
+    "controllers/message_unsend_controller": "/assets/controllers/message_unsend_controller-c7cd424bf1a1edcc85e43c7dd1e038bf492c86559e64366b1f54cdd4f6e347db.js",
+    "controllers/my_team_controller": "/assets/controllers/my_team_controller-9b4cd7f056f8a679e08b1bf81a3c4176c6515983bb22006a0c927ce69b853862.js",
+    "controllers/needs_review_form_controller": "/assets/controllers/needs_review_form_controller-6f03628be206b7aee5faffacf9bf17095386cb6948f840ed5ebccce2d6dd9eed.js",
+    "controllers/notification_item_controller": "/assets/controllers/notification_item_controller-a612843a8b405bf93d45361dfe397ab944eb379390c348b6bfe4ada98dfc96bc.js",
+    "controllers/notification_sound_controller": "/assets/controllers/notification_sound_controller-957271c71c0cc93cf4a5a33a95f0a23d399e15130585abee499792ad0c39cb01.js",
+    "controllers/order_files_controller": "/assets/controllers/order_files_controller-6326ff6e0815fccae6a2aa03af5d8559ee89471f995f9d7018c746bc618b052c.js",
+    "controllers/order_items_dnd_controller": "/assets/controllers/order_items_dnd_controller-e7480271af1c86ed7e704ce217f5cc45787a0214babb4cde2af1179bbeb2e98f.js",
+    "controllers/orders_management_controller": "/assets/controllers/orders_management_controller-2d5cb3374c20cb7f49c823f87e6580f3b8ca0d3dbe70eeb078a33864d928c938.js",
+    "controllers/production_notes_controller": "/assets/controllers/production_notes_controller-d7845597c295a44a8db3af3e95ee7d84406ee6459c6aaae38cdcbace7e18a0cc.js",
+    "controllers/qc_mode_controller": "/assets/controllers/qc_mode_controller-69c42868dd4afaf5251d26c7a9d1734c6c6affef59a775b7263665655ac046ef.js",
+    "controllers/rejection_decision_controller": "/assets/controllers/rejection_decision_controller-b74e5e423419d45f686f3326279c31b74a3293f78c6d48065573934acf2a4222.js",
+    "controllers/rejection_request_controller": "/assets/controllers/rejection_request_controller-987fb8e26e954333a877e9ab1dfec7fa35d0183d047d8ef4ec11d9a9c515aef8.js",
+    "controllers/rejections_by_location_controller": "/assets/controllers/rejections_by_location_controller-96723f371264b5c06bdcc78cc82e90724cafa6132f8ad94cda831bb0d24c555f.js",
+    "controllers/related_articles_filter_controller": "/assets/controllers/related_articles_filter_controller-72e8f38384ca3205e8ce52f5ff3bd6d238eb3ccef2078b2e39b4f3a8318110f2.js",
+    "controllers/remote_modal_controller": "/assets/controllers/remote_modal_controller-337cd5a286aad48f2b8ecc4d0d4fe05d43083318ee221bdb7ecd037450aa3c11.js",
+    "controllers/reviews_language_controller": "/assets/controllers/reviews_language_controller-a92f4ccfe05c8b9be61daa7202fd48709137d90c36452bbbd57364343e0a22a5.js",
+    "controllers/search_docs_controller": "/assets/controllers/search_docs_controller-20a293fb5b240feb53cfdaf1a4b8169ca1b6618106d2eff1730c43c92f56b41e.js",
+    "controllers/search_order_items_controller": "/assets/controllers/search_order_items_controller-5874b1fc07290cc4335930d7a27e7da041384b84f21c69d3298f2586da6a332e.js",
+    "controllers/sticky_controller": "/assets/controllers/sticky_controller-c2e043fd951a2391ded53292c9b00f395757f3ae4dd32b48d25c93477a2b9dd5.js",
+    "controllers/tags_controller": "/assets/controllers/tags_controller-a7b81473e2e00864db2e601f1ca764af6f4abfdd06e0d156727f4c4c0b66133f.js",
+    "controllers/task_activities_controller": "/assets/controllers/task_activities_controller-c6e7e275b1da5f33a09210debabd46f126b76aa2f107872f84e10ecf7efc802c.js",
+    "controllers/team_coordinator_controller": "/assets/controllers/team_coordinator_controller-ebc8f7683d49d72279414ab0bdcc1f8baccdc4a05908a52b5362af9a92839c30.js",
+    "controllers/team_member_controller": "/assets/controllers/team_member_controller-06690a987068381c4b5e2104872f1cbbc5bb33db0cc0cb6d45afb5aa46a12814.js",
+    "plugins/flatpickr": "/assets/plugins/flatpickr-0da398d2a7be1f7629572195580ba0965ca82584183b52e16bb90d3cd4e5da6d.js",
+    "plugins/jquery": "/assets/plugins/jquery-cb6040ab22187c8a3a04b09692508a7173559ae7e790934f1b33688234eb19f5.js",
+    "plugins/turbo_confirm": "/assets/plugins/turbo_confirm-a58e48f585fc1b33dd6889e8626ab67f71a544e0a2dc72b5ee336886c5450552.js",
+    "plugins/zoomist": "/assets/plugins/zoomist-662a6d3ffadac925c429c32f725e4caf4e2dead0ee21d5e1383df48099f9e139.js",
+    "components/bootstrap": "/assets/components/bootstrap-993553ab40b3980684e980ba9c91e15b536d014a113039855ea228c8e9176c82.js",
+    "manage/category_trackers": "/assets/manage/category_trackers-d73eb4d17b3121a952ff5bab2089fbc4b896a33424a6b148677cda62bd4f43aa.js",
+    "manage/common": "/assets/manage/common-e3c9b2c039b6fee4659d32ab099fbb100eef7b6815100062c06d6f8f67df726c.js",
+    "manage/dashboard": "/assets/manage/dashboard-2fdf153495b31572577aeb8a6310368a29ee7fa690d37ddbf9b05b0cb6345ccc.js",
+    "manage/general_settings": "/assets/manage/general_settings-9d6ab26fadcfe0b43ee1a054c018455594a8ceea9101b8fff7e6e44dbfa7ec38.js",
+    "manage/ip_addresses": "/assets/manage/ip_addresses-717ae48a98dc1c31f9ec3bd8456e62fc6a59ff924249d4cec94a6098442bc317.js",
+    "manage/order_disputes": "/assets/manage/order_disputes-7b61b2fa1114b732ceebbfb66bc8b777f0e9ad3f88e07561107369d99bd6e09a.js",
+    "manage/productivity": "/assets/manage/productivity-53112be40bf9f03e6c99b5c6e1e230e3faf2e0bf12fc0fb4318c4293bb5b31e5.js",
+    "manage/task_activities": "/assets/manage/task_activities-cd0f352b00430dc81a2d50d01f0484f0f9ce68d6cdc00d4033723f922ab5e4a8.js",
+    "manage/teams": "/assets/manage/teams-c783a77932267fa6227abc63025369e6e500c95088a065f9a81e276dca360541.js",
+    "manage/temporary_duties": "/assets/manage/temporary_duties-d43af9b576aa6fdf4adb3d92fd4cc62856cdc7b2c7dd771edd892674bb25b874.js",
+    "reports/productivity": "/assets/reports/productivity-3e8056abd4f8406b83ec7f797085caa70d497fe8a6d2a265517f3c9d1393eae7.js",
+    "reports/reports": "/assets/reports/reports-8f958d6eb8f61305ebbcc96217fb50204e699d04e4639f6123e676e676720cf7.js",
+    "reports/service": "/assets/reports/service-5470a6f9d0cd30cb8b71c6f0d6980b1c02f051c70a23a7aadff9d9801214e4c3.js",
+    "reports/service_efficiency_chart": "/assets/reports/service_efficiency_chart-7e9f8593baa354a35372784c8c283e6089f40fc9575ebcfb44e30daf5a9e0450.js",
+    "reports/task": "/assets/reports/task-4b2703405d8eb4679f8726dfaa9fad70227e51c002fa988d1ec5dcb8561fa823.js",
+    "reports/team": "/assets/reports/team-7b6910fdfe4ae1df68bb1c3b0ec1dd1a25bc833d1c1dbc40214e90391bdc15c2.js",
+    "reports/user": "/assets/reports/user-22b5c6c7a9e9de4c49f122086bf703992405f439f6c1e1f0dbca2300eb51cf51.js",
+    "lib/alert_renderer": "/assets/lib/alert_renderer-fa9e23d8dcce1a972f2be6e0e4a775fff16eaa236af57b85b84a931ed27cb5a7.js",
+    "lib/confirmation_dialog": "/assets/lib/confirmation_dialog-d9a8f141bcf9872cbb6765aa41aca0086a15ba3d71e3f8d5463c3037bb337267.js",
+    "lib/display_helpers": "/assets/lib/display_helpers-a238d54b5556a95f06b97fd2c7b3f5231b29dc2ec8483ed0251f860da5e754f8.js"
+  }
+}</script>
+<link rel="modulepreload" href="/assets/application-7ec8e5a115bae9ecaadf5823ac08122aa59e21423a81d988e0f86c309c63dfc5.js">
+<link rel="modulepreload" href="/assets/turbo.min-4cfe7c6aaeb9120821760aa53763dff54fbc561e500da6482fc43c54c7384929.js">
+<link rel="modulepreload" href="/assets/stimulus.min-d03cf1dff41d6c5698ec2c5d6a501615a7a33754dbeef8d1edd31c928d17c652.js">
+<link rel="modulepreload" href="/assets/stimulus-loading-1fc59770fb1654500044afd3f5f6d7d00800e5be36746d55b94a2963a7a228aa.js">
+<script type="esms-options">{"nonce":null}</script>
+<script src="/assets/es-module-shims.min-d89e73202ec09dede55fb74115af9c5f9f2bb965433de1c2446e1faa6dac2470.js" async="async" data-turbo-track="reload"></script>
+<script type="module">import "application"</script>
+
+  <script src="https://d2wy8f7a9ursnm.cloudfront.net/v8/bugsnag.min.js"></script>
+  <script>Bugsnag.start({ apiKey: 'fbe07f7132afeab2abebed9d84155fdf', releaseStage: 'production' })</script>
+
+    
+  </head>
+  <body class="">
+    <nav class="navbar navbar-expand-lg navbar-light border-bottom bg-white sticky-top">
+  <div class="container">
+
+
+      <!-- Toggler (mobile) -->
+      <div class="d-lg-none d-flex align-items-center flex-shrink-0 px-0">
+
+        <!-- Button -->
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+      </div>
+
+
+    <!-- Brand (mobile) -->
+    <a class="d-md-none navbar-brand navbar-brand-mobile" href="/" id="navbarBrandMobile">
+      <img alt="Tista" class="navbar-brand-img" src="/assets/brand-b4a82dbfb5a8cf69cf19820353ad8b6285bd6d84cb27a419742e39e9e44f899a.svg" />
+    </a>
+
+    <!-- Brand -->
+    <a class="d-none d-md-inline-flex navbar-brand mr-lg-5" href="/">
+      <img alt="Tista" class="navbar-brand-img" src="/assets/brand-b4a82dbfb5a8cf69cf19820353ad8b6285bd6d84cb27a419742e39e9e44f899a.svg" />
+    </a>
+
+
+      <!-- Mobile actions -->
+      <div class="ml-auto px-0 d-lg-none d-flex justify-content-end align-items-center navbar-mobile-actions">
+          <a class="icon text-muted position-relative navbar-mobile-action-btn" href="/messages" aria-label="Messages">
+            <i class="bi bi-chat-dots"></i>
+              <span class="messages-nav-badge badge badge-danger messages-nav-badge--pill">99+</span>
+
+          </a>
+
+        <div class="dropdown notifications-dropdown d-lg-none"
+             data-controller="notification-sound bell-wobble"
+             data-notification-sound-enabled-value="true">
+          <a class="icon text-muted position-relative notifications-bell navbar-mobile-action-btn"
+             href="#"
+             role="button"
+             data-bs-toggle="dropdown"
+             data-bs-auto-close="outside"
+             data-bell-wobble-target="bell"
+             aria-haspopup="true"
+             aria-expanded="false"
+             aria-label="Notifications">
+            <img alt="" class="notifications-bell-icon" src="/assets/icons/icon-bell-a89424483bc363190c964ccb246626f4b7751d5a112a99b420c2c700fdbf4ed0.svg" />
+              <span class="notifications-bell-badge badge badge-danger notifications-bell-badge--pill">99+</span>
+          </a>
+
+          <div class="dropdown-menu dropdown-menu-right notifications-menu p-0"
+               style="width:320px;min-width:320px;max-width:90vw;">
+            <div id="notifications_menu_header"
+     class="notifications-menu-header d-flex align-items-center justify-content-between">
+  <strong>Notifications</strong>
+    <form data-turbo-stream="true" class="mb-0" method="post" action="/users/notifications/read_all"><input type="hidden" name="_method" value="patch" autocomplete="off" /><button class="btn btn-link btn-sm p-0 text-nowrap" type="submit">Mark all read</button><input type="hidden" name="authenticity_token" value="dsoZElV-xfhFSW93R_tsp84Xw-VGL5FSSO9qt2b-M5N3aDnSo_0vQrFTsMbV0dQbKITvmOhoAfoPZ6HhAdBclg" autocomplete="off" /></form>
+</div>
+
+            <div class="notifications-menu-body" style="max-height:55vh;overflow-y:auto;">
+              
+<div class="notifications_panel_content">
+    <ul class="notifications_list notifications-list list-unstyled mb-0">
+      <li class="notification-item notification-item--unread"
+    id="notification_3833260"
+    data-controller="notification-item"
+    data-notification-item-url-value="/users/notifications/3833260/read"
+    data-notification-item-read-value="false">
+  <div class="d-flex align-items-start justify-content-between">
+    <a class="notification-item-link text-reset d-block flex-grow-1 pr-2" style="text-decoration:none;" data-action="click-&gt;notification-item#markRead" href="/messages?conversation_id=8542">
+      <div class="d-flex align-items-start">
+        <span class="notification-item-dot" aria-hidden="true"></span>
+        <div class="flex-grow-1">
+          <div class="notification-item-title">
+            New message in #462889 @ Cutout Edge
+          </div>
+            <div class="notification-item-text text-muted">
+              jony02: sample Link:
+https://www.dropbox.com/t/djduNumshDcSG0cj
+            </div>
+          <div class="notification-item-meta text-muted small">
+            16 minutes ago
+          </div>
+        </div>
+      </div>
+</a>
+      <form data-turbo-stream="true" class="ml-2" method="post" action="/users/notifications/3833260/read"><input type="hidden" name="_method" value="patch" autocomplete="off" /><button class="btn btn-link btn-sm text-nowrap p-0" type="submit">Mark read</button><input type="hidden" name="authenticity_token" value="JguFEqxboelCNjXDprMmsjZmbQI5qv0yWyfMR7j5slNuFRX-xU7AiWBTkkM0gydB-GdQ9uloFaRqr8JITinqFA" autocomplete="off" /></form>
+  </div>
+</li>
+<li class="notification-item notification-item--unread"
+    id="notification_3833172"
+    data-controller="notification-item"
+    data-notification-item-url-value="/users/notifications/3833172/read"
+    data-notification-item-read-value="false">
+  <div class="d-flex align-items-start justify-content-between">
+    <a class="notification-item-link text-reset d-block flex-grow-1 pr-2" style="text-decoration:none;" data-action="click-&gt;notification-item#markRead" href="/messages?conversation_id=8538">
+      <div class="d-flex align-items-start">
+        <span class="notification-item-dot" aria-hidden="true"></span>
+        <div class="flex-grow-1">
+          <div class="notification-item-title">
+            New message in #462888 @ Creative Path (P1)
+          </div>
+            <div class="notification-item-text text-muted">
+              shamsur7: Time ad plz maile jabe
+            </div>
+          <div class="notification-item-meta text-muted small">
+            about 1 hour ago
+          </div>
+        </div>
+      </div>
+</a>
+      <form data-turbo-stream="true" class="ml-2" method="post" action="/users/notifications/3833172/read"><input type="hidden" name="_method" value="patch" autocomplete="off" /><button class="btn btn-link btn-sm text-nowrap p-0" type="submit">Mark read</button><input type="hidden" name="authenticity_token" value="ugXB06yFbwgae0TgfOxgcidKvSWER8RS9tnVUiUvY6c8jAHg4yXR7Qst_FvuqoLFX65pKb8HhICpfZM5vmpwcg" autocomplete="off" /></form>
+  </div>
+</li>
+<li class="notification-item notification-item--unread"
+    id="notification_3833145"
+    data-controller="notification-item"
+    data-notification-item-url-value="/users/notifications/3833145/read"
+    data-notification-item-read-value="false">
+  <div class="d-flex align-items-start justify-content-between">
+    <a class="notification-item-link text-reset d-block flex-grow-1 pr-2" style="text-decoration:none;" data-action="click-&gt;notification-item#markRead" href="/messages?conversation_id=8524">
+      <div class="d-flex align-items-start">
+        <span class="notification-item-dot" aria-hidden="true"></span>
+        <div class="flex-grow-1">
+          <div class="notification-item-title">
+            New message in #462809 @ Cutout Edge
+          </div>
+            <div class="notification-item-text text-muted">
+              rasel_sm: Please call me 
+            </div>
+          <div class="notification-item-meta text-muted small">
+            about 1 hour ago
+          </div>
+        </div>
+      </div>
+</a>
+      <form data-turbo-stream="true" class="ml-2" method="post" action="/users/notifications/3833145/read"><input type="hidden" name="_method" value="patch" autocomplete="off" /><button class="btn btn-link btn-sm text-nowrap p-0" type="submit">Mark read</button><input type="hidden" name="authenticity_token" value="v_Q9eJW7KmwzJfnbwOOTn7pFKGvMXHZ0FUpj4DtDjnPlXLu9tu_oEOptNB0x0e8_V7Gffc8KQ-focJwvywAvAA" autocomplete="off" /></form>
+  </div>
+</li>
+<li class="notification-item notification-item--unread"
+    id="notification_3833110"
+    data-controller="notification-item"
+    data-notification-item-url-value="/users/notifications/3833110/read"
+    data-notification-item-read-value="false">
+  <div class="d-flex align-items-start justify-content-between">
+    <a class="notification-item-link text-reset d-block flex-grow-1 pr-2" style="text-decoration:none;" data-action="click-&gt;notification-item#markRead" href="/messages?conversation_id=8524">
+      <div class="d-flex align-items-start">
+        <span class="notification-item-dot" aria-hidden="true"></span>
+        <div class="flex-grow-1">
+          <div class="notification-item-title">
+            New message in #462809 @ Cutout Edge
+          </div>
+            <div class="notification-item-text text-muted">
+              Mozammel0003: vai total image 66 ti hoba..
+            </div>
+          <div class="notification-item-meta text-muted small">
+            about 2 hours ago
+          </div>
+        </div>
+      </div>
+</a>
+      <form data-turbo-stream="true" class="ml-2" method="post" action="/users/notifications/3833110/read"><input type="hidden" name="_method" value="patch" autocomplete="off" /><button class="btn btn-link btn-sm text-nowrap p-0" type="submit">Mark read</button><input type="hidden" name="authenticity_token" value="tDzRXmlqrC4XB9qqZZdvRhjmCXNGQEyptukE3uGKxD2Vm0ATvf35HlByjF4yWu3sibAqkYBoBCA-U3fsqY-CcA" autocomplete="off" /></form>
+  </div>
+</li>
+<li class="notification-item notification-item--unread"
+    id="notification_3833083"
+    data-controller="notification-item"
+    data-notification-item-url-value="/users/notifications/3833083/read"
+    data-notification-item-read-value="false">
+  <div class="d-flex align-items-start justify-content-between">
+    <a class="notification-item-link text-reset d-block flex-grow-1 pr-2" style="text-decoration:none;" data-action="click-&gt;notification-item#markRead" href="/messages?conversation_id=8524">
+      <div class="d-flex align-items-start">
+        <span class="notification-item-dot" aria-hidden="true"></span>
+        <div class="flex-grow-1">
+          <div class="notification-item-title">
+            New message in #462809 @ Cutout Edge
+          </div>
+            <div class="notification-item-text text-muted">
+              Mozammel0003: completed link 
+https://www.dropbox.com/t/Zew8RBLaWa2lMtmD
+https://www.dropbox.com/t/le40hurz8WKKwlnv
+            </div>
+          <div class="notification-item-meta text-muted small">
+            about 2 hours ago
+          </div>
+        </div>
+      </div>
+</a>
+      <form data-turbo-stream="true" class="ml-2" method="post" action="/users/notifications/3833083/read"><input type="hidden" name="_method" value="patch" autocomplete="off" /><button class="btn btn-link btn-sm text-nowrap p-0" type="submit">Mark read</button><input type="hidden" name="authenticity_token" value="gtXUJu7m4MCNvcn1H3Z_GqYA1RIKXkNMdb-ZiQddTrLNIbXvydQ8kk4T79pEq52H5JKymK6fxM4au-13QfVg0g" autocomplete="off" /></form>
+  </div>
+</li>
+<li class="notification-item notification-item--unread"
+    id="notification_3833055"
+    data-controller="notification-item"
+    data-notification-item-url-value="/users/notifications/3833055/read"
+    data-notification-item-read-value="false">
+  <div class="d-flex align-items-start justify-content-between">
+    <a class="notification-item-link text-reset d-block flex-grow-1 pr-2" style="text-decoration:none;" data-action="click-&gt;notification-item#markRead" href="/messages?conversation_id=8524">
+      <div class="d-flex align-items-start">
+        <span class="notification-item-dot" aria-hidden="true"></span>
+        <div class="flex-grow-1">
+          <div class="notification-item-title">
+            New message in #462809 @ Cutout Edge
+          </div>
+            <div class="notification-item-text text-muted">
+              sanjit203: Update please
+            </div>
+          <div class="notification-item-meta text-muted small">
+            about 2 hours ago
+          </div>
+        </div>
+      </div>
+</a>
+      <form data-turbo-stream="true" class="ml-2" method="post" action="/users/notifications/3833055/read"><input type="hidden" name="_method" value="patch" autocomplete="off" /><button class="btn btn-link btn-sm text-nowrap p-0" type="submit">Mark read</button><input type="hidden" name="authenticity_token" value="IRFeli-Ueh9ANiDogbc29kyodXWoeKsndMnMS8eFu92LRO4MIQgXosXYmyzCzPu_6xu0WEfKsg0ikBJJ119G0Q" autocomplete="off" /></form>
+  </div>
+</li>
+<li class="notification-item notification-item--unread"
+    id="notification_3833029"
+    data-controller="notification-item"
+    data-notification-item-url-value="/users/notifications/3833029/read"
+    data-notification-item-read-value="false">
+  <div class="d-flex align-items-start justify-content-between">
+    <a class="notification-item-link text-reset d-block flex-grow-1 pr-2" style="text-decoration:none;" data-action="click-&gt;notification-item#markRead" href="/messages?conversation_id=8540">
+      <div class="d-flex align-items-start">
+        <span class="notification-item-dot" aria-hidden="true"></span>
+        <div class="flex-grow-1">
+          <div class="notification-item-title">
+            New message in #462890 @ Creative Path (P1)
+          </div>
+            <div class="notification-item-text text-muted">
+              sanjit203: ok
+            </div>
+          <div class="notification-item-meta text-muted small">
+            about 2 hours ago
+          </div>
+        </div>
+      </div>
+</a>
+      <form data-turbo-stream="true" class="ml-2" method="post" action="/users/notifications/3833029/read"><input type="hidden" name="_method" value="patch" autocomplete="off" /><button class="btn btn-link btn-sm text-nowrap p-0" type="submit">Mark read</button><input type="hidden" name="authenticity_token" value="L19H_ZmCYmutjwlD3f0EhRUyokqzB71XuevcpLOg9WDjbAQJtV3XG7QjbKygWjl-Igyb-QVc7CrQdlwabpHUmA" autocomplete="off" /></form>
+  </div>
+</li>
+<li class="notification-item notification-item--unread"
+    id="notification_3832951"
+    data-controller="notification-item"
+    data-notification-item-url-value="/users/notifications/3832951/read"
+    data-notification-item-read-value="false">
+  <div class="d-flex align-items-start justify-content-between">
+    <a class="notification-item-link text-reset d-block flex-grow-1 pr-2" style="text-decoration:none;" data-action="click-&gt;notification-item#markRead" href="/messages?conversation_id=71">
+      <div class="d-flex align-items-start">
+        <span class="notification-item-dot" aria-hidden="true"></span>
+        <div class="flex-grow-1">
+          <div class="notification-item-title">
+            New message in #Team · IT
+          </div>
+            <div class="notification-item-text text-muted">
+              healing_image: #461753 ei order er somosa akhono thik hoy nai. akhon lock hoy kintu done deya jay na.
+            </div>
+          <div class="notification-item-meta text-muted small">
+            about 2 hours ago
+          </div>
+        </div>
+      </div>
+</a>
+      <form data-turbo-stream="true" class="ml-2" method="post" action="/users/notifications/3832951/read"><input type="hidden" name="_method" value="patch" autocomplete="off" /><button class="btn btn-link btn-sm text-nowrap p-0" type="submit">Mark read</button><input type="hidden" name="authenticity_token" value="EIlJ0WM-yJpE8hdRKb_hNAumKlgBU47w5xOT3KU_wj9cyKKKwGraOU-8bY368dNbrc0AfTZ9Y_PeFx_IBc27cA" autocomplete="off" /></form>
+  </div>
+</li>
+<li class="notification-item notification-item--unread"
+    id="notification_3832881"
+    data-controller="notification-item"
+    data-notification-item-url-value="/users/notifications/3832881/read"
+    data-notification-item-read-value="false">
+  <div class="d-flex align-items-start justify-content-between">
+    <a class="notification-item-link text-reset d-block flex-grow-1 pr-2" style="text-decoration:none;" data-action="click-&gt;notification-item#markRead" href="/messages?conversation_id=8512">
+      <div class="d-flex align-items-start">
+        <span class="notification-item-dot" aria-hidden="true"></span>
+        <div class="flex-grow-1">
+          <div class="notification-item-title">
+            New message in #462832 @ Perfect Pixel (GB2)
+          </div>
+            <div class="notification-item-text text-muted">
+              sanjit203: Update please
+            </div>
+          <div class="notification-item-meta text-muted small">
+            about 3 hours ago
+          </div>
+        </div>
+      </div>
+</a>
+      <form data-turbo-stream="true" class="ml-2" method="post" action="/users/notifications/3832881/read"><input type="hidden" name="_method" value="patch" autocomplete="off" /><button class="btn btn-link btn-sm text-nowrap p-0" type="submit">Mark read</button><input type="hidden" name="authenticity_token" value="JlJQRt7fL1QSxGCQ1OjkyXDki9OncsbzEwJFjNMPn9Qvh3UQIETdK9wLcFQifAJmxuRK5hQa6LUnPi-6aUhh_Q" autocomplete="off" /></form>
+  </div>
+</li>
+<li class="notification-item notification-item--unread"
+    id="notification_3832853"
+    data-controller="notification-item"
+    data-notification-item-url-value="/users/notifications/3832853/read"
+    data-notification-item-read-value="false">
+  <div class="d-flex align-items-start justify-content-between">
+    <a class="notification-item-link text-reset d-block flex-grow-1 pr-2" style="text-decoration:none;" data-action="click-&gt;notification-item#markRead" href="/messages?conversation_id=8538">
+      <div class="d-flex align-items-start">
+        <span class="notification-item-dot" aria-hidden="true"></span>
+        <div class="flex-grow-1">
+          <div class="notification-item-title">
+            New message in #462888 @ Creative Path (P1)
+          </div>
+            <div class="notification-item-text text-muted">
+              rokon2: Sample link:https://www.dropbox.com/t/XuoXHKrY7JAcUOWE
+            </div>
+          <div class="notification-item-meta text-muted small">
+            about 3 hours ago
+          </div>
+        </div>
+      </div>
+</a>
+      <form data-turbo-stream="true" class="ml-2" method="post" action="/users/notifications/3832853/read"><input type="hidden" name="_method" value="patch" autocomplete="off" /><button class="btn btn-link btn-sm text-nowrap p-0" type="submit">Mark read</button><input type="hidden" name="authenticity_token" value="P2bbpkgvqIAlVw6-hjBZeI65nmJiaEY60Xc5U-ILNZ5BnqxM83XJ4CS_SwL_nS1O28e_YOieFAeupsiaLRfT6w" autocomplete="off" /></form>
+  </div>
+</li>
+
+    </ul>
+    <div class="notifications_more notifications-more text-center py-2">
+    <a class="btn btn-sm btn-link notifications-more-btn" data-turbo-stream="true" href="/users/notifications.turbo_stream?before=3832853">More</a>
+</div>
+
+</div>
+
+            </div>
+          </div>
+        </div>
+
+        <a href="/users/profile"
+           class="navbar-mobile-avatar-link navbar-mobile-action-btn"
+           aria-label="My account">
+          <img alt="bishojitsarker" class="navbar-mobile-avatar rounded-circle" src="/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaHBBeTNaRVE9PSIsImV4cCI6bnVsbCwicHVyIjoiYmxvYl9pZCJ9fQ==--b8d7d9708f87b4f4d129396f70927ad0f2ff878d/Bisshojit%20Sarker%20(Grey-BG)%20256px.jpg" />
+        </a>
+      </div>
+
+      <!-- Collapse -->
+      <div class="collapse navbar-collapse" id="navbar">
+        <div class="d-lg-none navbar-mobile-menu-header">
+          <a href="/" class="navbar-mobile-menu-logo" aria-label="Home">
+            <img alt="Tista" class="navbar-brand-img" src="/assets/brand-b4a82dbfb5a8cf69cf19820353ad8b6285bd6d84cb27a419742e39e9e44f899a.svg" />
+          </a>
+          <a class="navbar-header-close"
+             href=""
+             data-toggle="collapse"
+             data-target="#navbar"
+             aria-controls="navbar"
+             aria-expanded="false"
+             aria-label="Close menu">
+            <div class="icon icon-sm text-muted">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M8 6.15385L12.1538 2L14 3.84615L9.84615 8L14 12.1538L12.1538 14L8 9.84615L3.84615 14L2 12.1538L6.15385 8L2 3.84615L3.84615 2L8 6.15385Z" fill="currentColor"/>
+              </svg>
+            </div>
+          </a>
+        </div>
+        <!-- Navigation -->
+        <ul class="navbar-nav mr-auto">
+    <turbo-cable-stream-source channel="Turbo::StreamsChannel" signed-stream-name="ImNoYXRfaW5ib3hfdXNlcl83ODki--665cb02b29a39d8d9eb9b94124315fbc0aa4f33c6b707c42ad8718faa0ab1ce3"></turbo-cable-stream-source>
+
+  <li class="nav-item active">
+    <a class="nav-link" href="/?location_id=1">
+      <span class="nav-span" title="Dashboard">Dashboard <span class="sr-only">(current)</span></span>
+    </a>
+  </li>
+
+    <li class="nav-item">
+      <a class="nav-link" href="/orders">
+        <span class="nav-span" title="Orders">Orders</span>
+      </a>
+    </li>
+
+
+    <li class="nav-item dropdown">
+      <a class="nav-link dropdown-toggle" href="#" id="dropdown01" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        <span class="nav-span" title="Reports">Reports</span>
+      </a>
+      <div class="dropdown-menu" aria-labelledby="dropdown01">
+          <a class="dropdown-item" title="Production Insights" href="/reports/production">Production Insights</a>
+
+
+          <a class="dropdown-item" title="Team" href="/reports/team?location_id=1">Team</a>
+
+
+          <a class="dropdown-item" title="User" href="/reports/user?location_id=1&amp;type_qc=false">User</a>
+
+
+
+
+
+      </div>
+    </li>
+    <li class="nav-item dropdown">
+      <a class="nav-link dropdown-toggle" href="#" id="dropdown01" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        <span class="nav-span" title="Docs">Docs</span>
+      </a>
+      <div class="dropdown-menu" aria-labelledby="dropdown01">
+        <a class="dropdown-item" title="All Collections" href="/docs/collections">All Collections</a>
+          <div class="dropdown-divider"></div>
+            <a class="dropdown-item" title="Quality Standard Guidelines" href="/docs/collections/3">Quality Standard Guidelines</a>
+            <a class="dropdown-item" title="How to Guidelines" href="/docs/collections/4">How to Guidelines</a>
+            <a class="dropdown-item" title="Category Guidelines" href="/docs/collections/9">Category Guidelines</a>
+            <a class="dropdown-item" title="Workflows for Service Management team" href="/docs/collections/10">Workflows for Service Management team</a>
+            <a class="dropdown-item" title="Workflow for Production Team" href="/docs/collections/13">Workflow for Production Team</a>
+            <a class="dropdown-item" title="Customer Quality Audit Report" href="/docs/collections/14">Customer Quality Audit Report</a>
+            <a class="dropdown-item" title="Brand Guidelines" href="/docs/collections/15">Brand Guidelines</a>
+      </div>
+    </li>
+    <li class="nav-item dropdown">
+      <a class="nav-link dropdown-toggle" href="#" id="dropdown01" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        Manage
+      </a>
+      <div class="dropdown-menu manage-dropdown" aria-labelledby="dropdown01">
+          <a class="dropdown-item" title="Order disputes" href="/manage/vendors/1/order_disputes?q[location_id_eq]=1">
+            <i class="bi bi-flag mr-2" aria-hidden="true"></i>Disputes
+</a>          <a class="dropdown-item" title="Assignment return requests" href="/manage/rejection-requests">
+            <i class="bi bi-arrow-return-left mr-2" aria-hidden="true"></i>Return Requests
+</a>          <a class="dropdown-item" title="Customer Reviews" href="/manage/reviews">
+            <i class="bi bi-star mr-2" aria-hidden="true"></i>Customer Reviews
+</a>          <a class="dropdown-item" title="Newsfeed" href="/manage/vendors/1/dashboard_newsfeed_posts">
+            <i class="bi bi-megaphone mr-2" aria-hidden="true"></i>Newsfeed
+</a>          <a class="dropdown-item" title="Temporary Duty" href="/manage/temporary_duties?q[location_id_eq]=1">
+            <i class="bi bi-calendar-event mr-2" aria-hidden="true"></i>Temporary Duty
+</a>          <a class="dropdown-item" title="Task activities" href="/manage/vendors/1/task_activities?q[location_id_eq]=1">
+            <i class="bi bi-list-check mr-2" aria-hidden="true"></i>Task Activities
+</a>          <a class="dropdown-item" title="Service categories" href="/manage/service_categories">
+            <i class="bi bi-tags mr-2" aria-hidden="true"></i>Service Categories
+</a>          <a class="dropdown-item" title="Service packages" href="/manage/service_packages">
+            <i class="bi bi-box-seam mr-2" aria-hidden="true"></i>Service Packages
+</a>          <a class="dropdown-item" title="Collections" href="/manage/collections">
+            <i class="bi bi-folder mr-2" aria-hidden="true"></i>Docs
+</a>      </div>
+    </li>
+
+  <li class="nav-item dropdown d-lg-none">
+    <a class="nav-link dropdown-toggle" href="#" id="dropdownAccount" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+      <span class="nav-span" title="Account">Account</span>
+    </a>
+    <div class="dropdown-menu" aria-labelledby="dropdownAccount">
+      <a class="dropdown-item" href="/users/profile" title="My account">
+        My account
+      </a>
+        <a class="dropdown-item" href="/users/my_organization" title="My organization">
+          My organization
+        </a>
+      <a class="dropdown-item" href="/users/notification_preferences" title="Notification preferences">
+        Notification preferences
+      </a>
+      <a class="dropdown-item" href="/users/edit_password" title="Password">
+        Password
+      </a>
+      <a class="dropdown-item" title="Log out" rel="nofollow" data-method="delete" href="/users/sign_out">Log out</a>
+    </div>
+  </li>
+</ul>
+
+
+          <form class="d-none d-lg-flex align-items-center dropdown ml-3" action="/orders">
+            <div class="navbar-search d-flex flex-nowrap align-items-center" style="width: 15rem; max-width: 32vw;">
+              <input type="search" class="form-control search-input flex-fill" name="query" placeholder="Order ID" aria-label="Order ID">
+              <i class="bi bi-search navbar-search-icon" aria-hidden="true"></i>
+            </div>
+            <div class="dropdown-menu dropdown-menu-lg dropdown-menu-striped search-list"></div>
+          </form>
+
+          <a class="d-none d-lg-inline-flex navbar-messages-link position-relative align-items-center justify-content-center"
+             href="/messages"
+             aria-label="Messages"
+             title="Messages">
+            <i class="bi bi-chat-dots navbar-messages-icon" aria-hidden="true"></i>
+              <span id="messages_nav_badge">
+      <span class="messages-nav-badge badge badge-danger messages-nav-badge--pill">99+</span>
+  </span>
+
+          </a>
+
+        <turbo-cable-stream-source channel="Turbo::StreamsChannel" signed-stream-name="Im5vdGlmaWNhdGlvbnNfdXNlcl83ODki--45a48b9e62125cecd1a3b2aecdfee5dd047d6d65fb63abcb12aa4e1677e32fd1"></turbo-cable-stream-source>
+
+<div class="dropdown d-none d-lg-block ml-2 notifications-dropdown"
+     data-controller="notification-sound bell-wobble"
+     data-notification-sound-enabled-value="true">
+  <a class="notifications-bell position-relative d-inline-flex align-items-center justify-content-center"
+     href="#"
+     role="button"
+     data-bs-toggle="dropdown"
+     data-bs-auto-close="outside"
+     data-bell-wobble-target="bell"
+     aria-haspopup="true"
+     aria-expanded="false"
+     aria-label="Notifications"
+     style="width:38px;height:38px;border-radius:0.375rem;color:#6c757d;">
+    <img alt="" class="notifications-bell-icon" style="height:22px;width:22px;" src="/assets/icons/icon-bell-a89424483bc363190c964ccb246626f4b7751d5a112a99b420c2c700fdbf4ed0.svg" />
+    
+<span id="notifications_bell_badge"
+      class="notifications-bell-badge badge badge-danger notifications-bell-badge--pill">
+  99+
+</span>
+
+  </a>
+
+  <div class="dropdown-menu dropdown-menu-right notifications-menu p-0"
+       style="width:360px;min-width:360px;max-width:360px;">
+    <div id="notifications_menu_header"
+     class="notifications-menu-header d-flex align-items-center justify-content-between">
+  <strong>Notifications</strong>
+    <form data-turbo-stream="true" class="mb-0" method="post" action="/users/notifications/read_all"><input type="hidden" name="_method" value="patch" autocomplete="off" /><button class="btn btn-link btn-sm p-0 text-nowrap" type="submit">Mark all read</button><input type="hidden" name="authenticity_token" value="fGZQdNZhilFuGhebAbh52ylkxGo9Z9yLnYMyz05VsBl9xHC0IOJg65oAyCqTksFnz_foF5MgTCPaC_mZKXvfHA" autocomplete="off" /></form>
+</div>
+
+
+    <div class="notifications-menu-body" style="max-height:55vh;overflow-y:auto;">
+      
+<div class="notifications_panel_content">
+    <ul class="notifications_list notifications-list list-unstyled mb-0">
+      <li class="notification-item notification-item--unread"
+    id="notification_3833260"
+    data-controller="notification-item"
+    data-notification-item-url-value="/users/notifications/3833260/read"
+    data-notification-item-read-value="false">
+  <div class="d-flex align-items-start justify-content-between">
+    <a class="notification-item-link text-reset d-block flex-grow-1 pr-2" style="text-decoration:none;" data-action="click-&gt;notification-item#markRead" href="/messages?conversation_id=8542">
+      <div class="d-flex align-items-start">
+        <span class="notification-item-dot" aria-hidden="true"></span>
+        <div class="flex-grow-1">
+          <div class="notification-item-title">
+            New message in #462889 @ Cutout Edge
+          </div>
+            <div class="notification-item-text text-muted">
+              jony02: sample Link:
+https://www.dropbox.com/t/djduNumshDcSG0cj
+            </div>
+          <div class="notification-item-meta text-muted small">
+            16 minutes ago
+          </div>
+        </div>
+      </div>
+</a>
+      <form data-turbo-stream="true" class="ml-2" method="post" action="/users/notifications/3833260/read"><input type="hidden" name="_method" value="patch" autocomplete="off" /><button class="btn btn-link btn-sm text-nowrap p-0" type="submit">Mark read</button><input type="hidden" name="authenticity_token" value="dZ_RaLA5pmYgmNWnYfNsXV2i0CEoyFPd5gN-ijYb7DI9gUGE2SzHBgL9cifzw22uk6Pt1fgKu0vXi3CFwMu0dQ" autocomplete="off" /></form>
+  </div>
+</li>
+<li class="notification-item notification-item--unread"
+    id="notification_3833172"
+    data-controller="notification-item"
+    data-notification-item-url-value="/users/notifications/3833172/read"
+    data-notification-item-read-value="false">
+  <div class="d-flex align-items-start justify-content-between">
+    <a class="notification-item-link text-reset d-block flex-grow-1 pr-2" style="text-decoration:none;" data-action="click-&gt;notification-item#markRead" href="/messages?conversation_id=8538">
+      <div class="d-flex align-items-start">
+        <span class="notification-item-dot" aria-hidden="true"></span>
+        <div class="flex-grow-1">
+          <div class="notification-item-title">
+            New message in #462888 @ Creative Path (P1)
+          </div>
+            <div class="notification-item-text text-muted">
+              shamsur7: Time ad plz maile jabe
+            </div>
+          <div class="notification-item-meta text-muted small">
+            about 1 hour ago
+          </div>
+        </div>
+      </div>
+</a>
+      <form data-turbo-stream="true" class="ml-2" method="post" action="/users/notifications/3833172/read"><input type="hidden" name="_method" value="patch" autocomplete="off" /><button class="btn btn-link btn-sm text-nowrap p-0" type="submit">Mark read</button><input type="hidden" name="authenticity_token" value="1rDfOP0Zx3VUeDYGDVNqrbLqJ2kgWNVTHZaMEv4BuD9QOR8Lsrl5kEUujr2fFYgayg7zZRsYlYFCMsp5ZUSr6g" autocomplete="off" /></form>
+  </div>
+</li>
+<li class="notification-item notification-item--unread"
+    id="notification_3833145"
+    data-controller="notification-item"
+    data-notification-item-url-value="/users/notifications/3833145/read"
+    data-notification-item-read-value="false">
+  <div class="d-flex align-items-start justify-content-between">
+    <a class="notification-item-link text-reset d-block flex-grow-1 pr-2" style="text-decoration:none;" data-action="click-&gt;notification-item#markRead" href="/messages?conversation_id=8524">
+      <div class="d-flex align-items-start">
+        <span class="notification-item-dot" aria-hidden="true"></span>
+        <div class="flex-grow-1">
+          <div class="notification-item-title">
+            New message in #462809 @ Cutout Edge
+          </div>
+            <div class="notification-item-text text-muted">
+              rasel_sm: Please call me 
+            </div>
+          <div class="notification-item-meta text-muted small">
+            about 1 hour ago
+          </div>
+        </div>
+      </div>
+</a>
+      <form data-turbo-stream="true" class="ml-2" method="post" action="/users/notifications/3833145/read"><input type="hidden" name="_method" value="patch" autocomplete="off" /><button class="btn btn-link btn-sm text-nowrap p-0" type="submit">Mark read</button><input type="hidden" name="authenticity_token" value="b1bxl_8EqRvFrj3PfO-0EzJ0TnKT3vgGxhkKhKZk2G81_ndS3FBrZxzm8AmN3ciz34D5ZJCIzZU7I_VLVid5HA" autocomplete="off" /></form>
+  </div>
+</li>
+<li class="notification-item notification-item--unread"
+    id="notification_3833110"
+    data-controller="notification-item"
+    data-notification-item-url-value="/users/notifications/3833110/read"
+    data-notification-item-read-value="false">
+  <div class="d-flex align-items-start justify-content-between">
+    <a class="notification-item-link text-reset d-block flex-grow-1 pr-2" style="text-decoration:none;" data-action="click-&gt;notification-item#markRead" href="/messages?conversation_id=8524">
+      <div class="d-flex align-items-start">
+        <span class="notification-item-dot" aria-hidden="true"></span>
+        <div class="flex-grow-1">
+          <div class="notification-item-title">
+            New message in #462809 @ Cutout Edge
+          </div>
+            <div class="notification-item-text text-muted">
+              Mozammel0003: vai total image 66 ti hoba..
+            </div>
+          <div class="notification-item-meta text-muted small">
+            about 2 hours ago
+          </div>
+        </div>
+      </div>
+</a>
+      <form data-turbo-stream="true" class="ml-2" method="post" action="/users/notifications/3833110/read"><input type="hidden" name="_method" value="patch" autocomplete="off" /><button class="btn btn-link btn-sm text-nowrap p-0" type="submit">Mark read</button><input type="hidden" name="authenticity_token" value="WskrLTuom5Y46-c2EoMm2AM-BSl-IBu_IcyzpMN5y4t7brpg7z_Opn-escJFTqRykmgmy7gIUzapdsCWi3yNxg" autocomplete="off" /></form>
+  </div>
+</li>
+<li class="notification-item notification-item--unread"
+    id="notification_3833083"
+    data-controller="notification-item"
+    data-notification-item-url-value="/users/notifications/3833083/read"
+    data-notification-item-read-value="false">
+  <div class="d-flex align-items-start justify-content-between">
+    <a class="notification-item-link text-reset d-block flex-grow-1 pr-2" style="text-decoration:none;" data-action="click-&gt;notification-item#markRead" href="/messages?conversation_id=8524">
+      <div class="d-flex align-items-start">
+        <span class="notification-item-dot" aria-hidden="true"></span>
+        <div class="flex-grow-1">
+          <div class="notification-item-title">
+            New message in #462809 @ Cutout Edge
+          </div>
+            <div class="notification-item-text text-muted">
+              Mozammel0003: completed link 
+https://www.dropbox.com/t/Zew8RBLaWa2lMtmD
+https://www.dropbox.com/t/le40hurz8WKKwlnv
+            </div>
+          <div class="notification-item-meta text-muted small">
+            about 2 hours ago
+          </div>
+        </div>
+      </div>
+</a>
+      <form data-turbo-stream="true" class="ml-2" method="post" action="/users/notifications/3833083/read"><input type="hidden" name="_method" value="patch" autocomplete="off" /><button class="btn btn-link btn-sm text-nowrap p-0" type="submit">Mark read</button><input type="hidden" name="authenticity_token" value="lh9gbsHzi_-cBof5Y3KTghXlg_S-0UBu5CNauKMD1BnZ6wGn5sFXrV-oodY4r3EfV3fkfhoQx-yLJy5G5av6eQ" autocomplete="off" /></form>
+  </div>
+</li>
+<li class="notification-item notification-item--unread"
+    id="notification_3833055"
+    data-controller="notification-item"
+    data-notification-item-url-value="/users/notifications/3833055/read"
+    data-notification-item-read-value="false">
+  <div class="d-flex align-items-start justify-content-between">
+    <a class="notification-item-link text-reset d-block flex-grow-1 pr-2" style="text-decoration:none;" data-action="click-&gt;notification-item#markRead" href="/messages?conversation_id=8524">
+      <div class="d-flex align-items-start">
+        <span class="notification-item-dot" aria-hidden="true"></span>
+        <div class="flex-grow-1">
+          <div class="notification-item-title">
+            New message in #462809 @ Cutout Edge
+          </div>
+            <div class="notification-item-text text-muted">
+              sanjit203: Update please
+            </div>
+          <div class="notification-item-meta text-muted small">
+            about 2 hours ago
+          </div>
+        </div>
+      </div>
+</a>
+      <form data-turbo-stream="true" class="ml-2" method="post" action="/users/notifications/3833055/read"><input type="hidden" name="_method" value="patch" autocomplete="off" /><button class="btn btn-link btn-sm text-nowrap p-0" type="submit">Mark read</button><input type="hidden" name="authenticity_token" value="3vzQfK8nV89kPW225WOngEaJVcUhXM0XklV8VTdoj510qWDmobs6cuHT1nKmGGrJ4TqU6M7u1D3EDKJXJ7JykQ" autocomplete="off" /></form>
+  </div>
+</li>
+<li class="notification-item notification-item--unread"
+    id="notification_3833029"
+    data-controller="notification-item"
+    data-notification-item-url-value="/users/notifications/3833029/read"
+    data-notification-item-read-value="false">
+  <div class="d-flex align-items-start justify-content-between">
+    <a class="notification-item-link text-reset d-block flex-grow-1 pr-2" style="text-decoration:none;" data-action="click-&gt;notification-item#markRead" href="/messages?conversation_id=8540">
+      <div class="d-flex align-items-start">
+        <span class="notification-item-dot" aria-hidden="true"></span>
+        <div class="flex-grow-1">
+          <div class="notification-item-title">
+            New message in #462890 @ Creative Path (P1)
+          </div>
+            <div class="notification-item-text text-muted">
+              sanjit203: ok
+            </div>
+          <div class="notification-item-meta text-muted small">
+            about 2 hours ago
+          </div>
+        </div>
+      </div>
+</a>
+      <form data-turbo-stream="true" class="ml-2" method="post" action="/users/notifications/3833029/read"><input type="hidden" name="_method" value="patch" autocomplete="off" /><button class="btn btn-link btn-sm text-nowrap p-0" type="submit">Mark read</button><input type="hidden" name="authenticity_token" value="9r9e_8Iq6naVEzHDcQP_bOFmdui1l3qTLHNrVfLCS1U6jB0L7vVfBoy_VCwMpMKX1lhPWwPMK-5F7uvrL_NqrQ" autocomplete="off" /></form>
+  </div>
+</li>
+<li class="notification-item notification-item--unread"
+    id="notification_3832951"
+    data-controller="notification-item"
+    data-notification-item-url-value="/users/notifications/3832951/read"
+    data-notification-item-read-value="false">
+  <div class="d-flex align-items-start justify-content-between">
+    <a class="notification-item-link text-reset d-block flex-grow-1 pr-2" style="text-decoration:none;" data-action="click-&gt;notification-item#markRead" href="/messages?conversation_id=71">
+      <div class="d-flex align-items-start">
+        <span class="notification-item-dot" aria-hidden="true"></span>
+        <div class="flex-grow-1">
+          <div class="notification-item-title">
+            New message in #Team · IT
+          </div>
+            <div class="notification-item-text text-muted">
+              healing_image: #461753 ei order er somosa akhono thik hoy nai. akhon lock hoy kintu done deya jay na.
+            </div>
+          <div class="notification-item-meta text-muted small">
+            about 2 hours ago
+          </div>
+        </div>
+      </div>
+</a>
+      <form data-turbo-stream="true" class="ml-2" method="post" action="/users/notifications/3832951/read"><input type="hidden" name="_method" value="patch" autocomplete="off" /><button class="btn btn-link btn-sm text-nowrap p-0" type="submit">Mark read</button><input type="hidden" name="authenticity_token" value="-h-4_fW0TXMX1wjYe0WaRgjL6JKx4EJhHbxoHnyW3Cy2XlOmVuBf0ByZcgSoC6gprqDCt4bOr2IkuOQK3GSlYw" autocomplete="off" /></form>
+  </div>
+</li>
+<li class="notification-item notification-item--unread"
+    id="notification_3832881"
+    data-controller="notification-item"
+    data-notification-item-url-value="/users/notifications/3832881/read"
+    data-notification-item-read-value="false">
+  <div class="d-flex align-items-start justify-content-between">
+    <a class="notification-item-link text-reset d-block flex-grow-1 pr-2" style="text-decoration:none;" data-action="click-&gt;notification-item#markRead" href="/messages?conversation_id=8512">
+      <div class="d-flex align-items-start">
+        <span class="notification-item-dot" aria-hidden="true"></span>
+        <div class="flex-grow-1">
+          <div class="notification-item-title">
+            New message in #462832 @ Perfect Pixel (GB2)
+          </div>
+            <div class="notification-item-text text-muted">
+              sanjit203: Update please
+            </div>
+          <div class="notification-item-meta text-muted small">
+            about 3 hours ago
+          </div>
+        </div>
+      </div>
+</a>
+      <form data-turbo-stream="true" class="ml-2" method="post" action="/users/notifications/3832881/read"><input type="hidden" name="_method" value="patch" autocomplete="off" /><button class="btn btn-link btn-sm text-nowrap p-0" type="submit">Mark read</button><input type="hidden" name="authenticity_token" value="7EqoD9vNkE_ZKihiBRrFYM7wW-tZvZGeDXj2iIM7T1bln41ZJVZiMBflOKbzjiPPePCa3urVv9g5RJy-OXyxfw" autocomplete="off" /></form>
+  </div>
+</li>
+<li class="notification-item notification-item--unread"
+    id="notification_3832853"
+    data-controller="notification-item"
+    data-notification-item-url-value="/users/notifications/3832853/read"
+    data-notification-item-read-value="false">
+  <div class="d-flex align-items-start justify-content-between">
+    <a class="notification-item-link text-reset d-block flex-grow-1 pr-2" style="text-decoration:none;" data-action="click-&gt;notification-item#markRead" href="/messages?conversation_id=8538">
+      <div class="d-flex align-items-start">
+        <span class="notification-item-dot" aria-hidden="true"></span>
+        <div class="flex-grow-1">
+          <div class="notification-item-title">
+            New message in #462888 @ Creative Path (P1)
+          </div>
+            <div class="notification-item-text text-muted">
+              rokon2: Sample link:https://www.dropbox.com/t/XuoXHKrY7JAcUOWE
+            </div>
+          <div class="notification-item-meta text-muted small">
+            about 3 hours ago
+          </div>
+        </div>
+      </div>
+</a>
+      <form data-turbo-stream="true" class="ml-2" method="post" action="/users/notifications/3832853/read"><input type="hidden" name="_method" value="patch" autocomplete="off" /><button class="btn btn-link btn-sm text-nowrap p-0" type="submit">Mark read</button><input type="hidden" name="authenticity_token" value="XgmO-BKlPwOw0W4UJUgUpEIhdjmWXPZSJEYES37APssg8fkSqf9eY7E5K6hc5WCSF19XOxyqpG9bl_WCsdzYvg" autocomplete="off" /></form>
+  </div>
+</li>
+
+    </ul>
+    <div class="notifications_more notifications-more text-center py-2">
+    <a class="btn btn-sm btn-link notifications-more-btn" data-turbo-stream="true" href="/users/notifications.turbo_stream?before=3832853">More</a>
+</div>
+
+</div>
+
+    </div>
+  </div>
+</div>
+
+
+        <!-- Profile -->
+        <div class="dropdown d-none d-lg-block ml-2">
+
+          <!-- Avatar -->
+          <a class="avatar navbar-avatar" href="#" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            <img class="rounded-circle" src="/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaHBBeTNaRVE9PSIsImV4cCI6bnVsbCwicHVyIjoiYmxvYl9pZCJ9fQ==--b8d7d9708f87b4f4d129396f70927ad0f2ff878d/Bisshojit%20Sarker%20(Grey-BG)%20256px.jpg" width="36" height="36" />
+          </a>
+
+          <!-- Menu -->
+          <div class="dropdown-menu dropdown-menu-right dropdown-menu-lg">
+            <a class="dropdown-item" href="/users/profile" title="My account">
+              My account
+            </a>
+              <a class="dropdown-item" href="/users/my_organization" title="My organization">
+                My organization
+              </a>
+            <a class="dropdown-item" href="/users/notification_preferences" title="Notification preferences">
+              Notification preferences
+            </a>
+            <a class="dropdown-item" href="/users/edit_password" title="Password">
+              Password
+            </a>
+            <a class="dropdown-item" title="Log out" rel="nofollow" data-method="delete" href="/users/sign_out">Log out</a>
+          </div>
+
+        </div>
+
+      </div>
+
+
+  </div>
+</nav>
+
+    
+    <div class="alerts-container">
+  <div class="alerts-inner-container" id="alerts-container">
+  </div>
+</div>
+
+    
+
+<div class="dashboard-page">
+  <section class="py-3">
+    <div class="container">
+      <header class="dashboard-hero">
+        <div class="dashboard-hero__icon">
+          <i class="bi bi-speedometer2"></i>
+        </div>
+        <div class="dashboard-hero__main">
+          <div class="dashboard-hero__eyebrow">
+            <i class="bi bi-stars"></i> Dashboard
+          </div>
+          <h1 class="dashboard-hero__title">
+            Welcome back, Bishojit  Sarker!
+          </h1>
+          <p class="dashboard-hero__subtitle">
+            Here's what's happening across your workspace today.
+          </p>
+        </div>
+      </header>
+
+    </div>
+  </section>
+
+  <div data-controller="dashboard">
+    <section class="mb-4">
+      <div class="container">
+        <div class="card shadow-light-lg dashboard-section dashboard-section--info">
+          <div class="card-header d-flex justify-content-between align-items-center collapse-toggle" data-toggle="collapse" data-target="#dashboard-newsfeed-collapse" role="button" aria-expanded="true">
+            <h5 class="mb-0"><i class="bi bi-megaphone-fill text-info mr-2"></i>Newsfeed</h5>
+            <i class="bi bi-chevron-up collapse-chevron text-muted"></i>
+          </div>
+          <div class="collapse show" id="dashboard-newsfeed-collapse">
+            <div class="card-body">
+              <turbo-frame loading="lazy" id="dashboard_newsfeed" src="/dashboard/newsfeed_posts"></turbo-frame>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mb-4">
+      <div class="container">
+        <div class="card shadow-light-lg dashboard-section dashboard-section--warning" data-controller="reviews-language">
+          <div class="card-header d-flex justify-content-between align-items-center collapse-toggle" data-toggle="collapse" data-target="#my-reviews-collapse" role="button" aria-expanded="true">
+            <h5 class="mb-0"><i class="bi bi-star text-warning mr-2"></i>My Latest Customer Reviews</h5>
+            <div class="d-flex align-items-center my-reviews-header-actions">
+              <button type="button"
+                      class="btn btn-sm btn-outline-secondary my-reviews-header-actions__button"
+                      data-action="click->reviews-language#toggle">
+                <i class="bi bi-translate" aria-hidden="true"></i>
+                <span data-reviews-language-target="label">Show English</span>
+              </button>
+              <i class="bi bi-chevron-up collapse-chevron text-muted"></i>
+            </div>
+          </div>
+          <div class="collapse show" id="my-reviews-collapse">
+            <div class="card-body">
+              <turbo-frame loading="lazy" id="my_recent_reviews" src="/dashboard/my_recent_reviews"></turbo-frame>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+        <section class="mb-4">
+          <div class="container">
+            <div class="card shadow-light-lg dashboard-section dashboard-section--info">
+              <div class="card-header d-flex justify-content-between align-items-center collapse-toggle" data-toggle="collapse" data-target="#running-activities-collapse" role="button" aria-expanded="true">
+                <h5 class="mb-0"><i class="bi bi-activity text-info mr-2"></i>My Running Activities</h5>
+                <i class="bi bi-chevron-up collapse-chevron text-muted"></i>
+              </div>
+              <div class="collapse show" id="running-activities-collapse">
+                <div class="card-body">
+                  <turbo-frame loading="lazy" id="running_activities" src="/dashboard/running_activities"></turbo-frame>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="mb-4">
+          <div class="container">
+            <div class="card shadow-light-lg dashboard-section dashboard-section--primary">
+              <div class="card-header d-flex justify-content-between align-items-center collapse-toggle" data-toggle="collapse" data-target="#my-team-collapse" role="button" aria-expanded="true">
+                <h5 class="mb-0 d-flex align-items-center flex-wrap dashboard-team-heading">
+                  <span class="dashboard-team-heading__title">
+                    <i class="bi bi-people text-primary mr-2"></i>My Team
+                  </span>
+                    <span class="dashboard-team-chip"
+                          title="Dingi"
+                          data-action="click->dashboard#stopPropagation">
+                      <i class="bi bi-stars dashboard-team-chip__sparkle" aria-hidden="true"></i>
+                      <span class="dashboard-team-chip__name">Dingi</span>
+                    </span>
+                </h5>
+                <div class="d-flex align-items-center my-team-header-actions">
+                  <button type="button"
+                          class="btn btn-sm my-team-header-actions__button"
+                          data-action="click->dashboard#unAssignOrders">
+                    <i class="bi bi-person-dash"></i> Un-assign from all orders
+                    <i class="spinner-border d-none small ml-1" style="width: 1rem; height: 1rem;" role="status"></i>
+                  </button>
+                  <i class="bi bi-chevron-up collapse-chevron text-muted"></i>
+                </div>
+              </div>
+              <div class="collapse show" id="my-team-collapse">
+                <div class="card-body">
+                  <turbo-frame id="my_team" src="/dashboard/my_team"></turbo-frame>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+  </div>
+</div>
+
+    <turbo-frame id="remote_modal" target="_top"></turbo-frame>
+    <div class="modal fade" tabindex="-1" id="turbo-confirmation-modal" role="dialog">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title d-flex align-items-center gap-2">
+          <i class="" id="turbo-confirmation-modal__title_icon"></i>
+          <span id="turbo-confirmation-modal__title">Title</span>
+        </h5>
+        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Cancel">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="secondary-text mb-3" id="turbo-confirmation-modal__text">Text</div>
+        <div class="d-flex justify-content-end gap-25">
+          <button type="button" class="btn btn-outline" id="turbo-confirmation-modal__cancel" data-bs-dismiss="modal" aria-label="Cancel">Cancel</button>
+          <button type="button" class="btn btn-primary" id="turbo-confirmation-modal__confirm" aria-label="Confirm">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  </body>
+</html>

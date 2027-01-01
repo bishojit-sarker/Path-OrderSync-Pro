@@ -1,0 +1,383 @@
+<turbo-stream action="update" target="my_recent_reviews"><template>  <div class="dashboard-reviews-scroll">
+    <div class="row" id="my_recent_reviews_grid">
+      <div class="col-12 col-sm-6 col-lg-4 mb-3">
+  <div class="card shadow-light-lg h-100 dashboard-review dashboard-review--rating-5">
+    <div class="card-body">
+      <div class="dashboard-review__rating">
+        <img class="dashboard-review__rating-img" alt="" src="/assets/icons/stars-5-a018afe92f6454e5689161fbede039dbc12a4a8b2569c1ef0d9ffb189153e7b3.svg" />
+      </div>
+
+      <p class="dashboard-review__meta">
+        Reviewed on
+        <a class="dashboard-review__order" data-turbo-frame="remote_modal" title="Show summary for #462840" href="/orders/376145/summary">#462840</a>
+        <span class="dashboard-review__meta-sep" aria-hidden="true">&middot;</span>
+        <span class="dashboard-review__time">41 minutes ago</span>
+      </p>
+
+      <hr class="dashboard-review__divider" />
+
+      <blockquote class="dashboard-review__body">
+        <h3 class="dashboard-review__title"
+            data-reviews-language-target="translated">
+          তারা দারুণ কাজ করেছে।
+        </h3>
+        <h3 class="dashboard-review__title d-none"
+            data-reviews-language-target="original">
+          they did a great job
+        </h3>
+        <p class="dashboard-review__text"
+           data-reviews-language-target="translated">
+          তাঁরা দারুণ কাজ করেছেন।
+        </p>
+        <p class="dashboard-review__text d-none"
+           data-reviews-language-target="original">
+          they did a great job
+        </p>
+      </blockquote>
+    </div>
+  </div>
+</div>
+<div class="col-12 col-sm-6 col-lg-4 mb-3">
+  <div class="card shadow-light-lg h-100 dashboard-review dashboard-review--rating-5">
+    <div class="card-body">
+      <div class="dashboard-review__rating">
+        <img class="dashboard-review__rating-img" alt="" src="/assets/icons/stars-5-a018afe92f6454e5689161fbede039dbc12a4a8b2569c1ef0d9ffb189153e7b3.svg" />
+      </div>
+
+      <p class="dashboard-review__meta">
+        Reviewed on
+        <a class="dashboard-review__order" data-turbo-frame="remote_modal" title="Show summary for #462443" href="/orders/375743/summary">#462443</a>
+        <span class="dashboard-review__meta-sep" aria-hidden="true">&middot;</span>
+        <span class="dashboard-review__time">2 days ago</span>
+      </p>
+
+      <hr class="dashboard-review__divider" />
+
+      <blockquote class="dashboard-review__body">
+        <h3 class="dashboard-review__title"
+            data-reviews-language-target="translated">
+          পথের সাথে ভালো কাজ!
+        </h3>
+        <h3 class="dashboard-review__title d-none"
+            data-reviews-language-target="original">
+          Good job with paths!
+        </h3>
+        <p class="dashboard-review__text"
+           data-reviews-language-target="translated">
+          পাথের সাথে ভাল কাজ!
+        </p>
+        <p class="dashboard-review__text d-none"
+           data-reviews-language-target="original">
+          Good job with paths!
+        </p>
+      </blockquote>
+    </div>
+  </div>
+</div>
+<div class="col-12 col-sm-6 col-lg-4 mb-3">
+  <div class="card shadow-light-lg h-100 dashboard-review dashboard-review--rating-5">
+    <div class="card-body">
+      <div class="dashboard-review__rating">
+        <img class="dashboard-review__rating-img" alt="" src="/assets/icons/stars-5-a018afe92f6454e5689161fbede039dbc12a4a8b2569c1ef0d9ffb189153e7b3.svg" />
+      </div>
+
+      <p class="dashboard-review__meta">
+        Reviewed on
+        <a class="dashboard-review__order" data-turbo-frame="remote_modal" title="Show summary for #462551" href="/orders/375853/summary">#462551</a>
+        <span class="dashboard-review__meta-sep" aria-hidden="true">&middot;</span>
+        <span class="dashboard-review__time">2 days ago</span>
+      </p>
+
+      <hr class="dashboard-review__divider" />
+
+      <blockquote class="dashboard-review__body">
+        <h3 class="dashboard-review__title"
+            data-reviews-language-target="translated">
+          এ+ মানসম্মত এবং সেবা!
+        </h3>
+        <h3 class="dashboard-review__title d-none"
+            data-reviews-language-target="original">
+          A+ Quality and Service!
+        </h3>
+        <p class="dashboard-review__text"
+           data-reviews-language-target="translated">
+          আমি বছর ধরে এই কোম্পানির সেবা নিচ্ছি এবং তাদের সেবায় আমি সবসময় সন্তুষ্ট। A+
+        </p>
+        <p class="dashboard-review__text d-none"
+           data-reviews-language-target="original">
+          I have been using this company for years and am always pleased with their service.
+A+
+        </p>
+      </blockquote>
+    </div>
+  </div>
+</div>
+<div class="col-12 col-sm-6 col-lg-4 mb-3">
+  <div class="card shadow-light-lg h-100 dashboard-review dashboard-review--rating-5">
+    <div class="card-body">
+      <div class="dashboard-review__rating">
+        <img class="dashboard-review__rating-img" alt="" src="/assets/icons/stars-5-a018afe92f6454e5689161fbede039dbc12a4a8b2569c1ef0d9ffb189153e7b3.svg" />
+      </div>
+
+      <p class="dashboard-review__meta">
+        Reviewed on
+        <a class="dashboard-review__order" data-turbo-frame="remote_modal" title="Show summary for #462566" href="/orders/375868/summary">#462566</a>
+        <span class="dashboard-review__meta-sep" aria-hidden="true">&middot;</span>
+        <span class="dashboard-review__time">5 days ago</span>
+      </p>
+
+      <hr class="dashboard-review__divider" />
+
+      <blockquote class="dashboard-review__body">
+        <h3 class="dashboard-review__title"
+            data-reviews-language-target="translated">
+          সুপার সার্ভিস।
+        </h3>
+        <h3 class="dashboard-review__title d-none"
+            data-reviews-language-target="original">
+          Super service.
+        </h3>
+        <p class="dashboard-review__text"
+           data-reviews-language-target="translated">
+          সুপার সার্ভিস।
+        </p>
+        <p class="dashboard-review__text d-none"
+           data-reviews-language-target="original">
+          Super service. 
+        </p>
+      </blockquote>
+    </div>
+  </div>
+</div>
+<div class="col-12 col-sm-6 col-lg-4 mb-3">
+  <div class="card shadow-light-lg h-100 dashboard-review dashboard-review--rating-5">
+    <div class="card-body">
+      <div class="dashboard-review__rating">
+        <img class="dashboard-review__rating-img" alt="" src="/assets/icons/stars-5-a018afe92f6454e5689161fbede039dbc12a4a8b2569c1ef0d9ffb189153e7b3.svg" />
+      </div>
+
+      <p class="dashboard-review__meta">
+        Reviewed on
+        <a class="dashboard-review__order" data-turbo-frame="remote_modal" title="Show summary for #461978" href="/orders/375266/summary">#461978</a>
+        <span class="dashboard-review__meta-sep" aria-hidden="true">&middot;</span>
+        <span class="dashboard-review__time">7 days ago</span>
+      </p>
+
+      <hr class="dashboard-review__divider" />
+
+      <blockquote class="dashboard-review__body">
+        <h3 class="dashboard-review__title"
+            data-reviews-language-target="translated">
+          খুব সঠিক সময়ে এবং পেশাদার।
+        </h3>
+        <h3 class="dashboard-review__title d-none"
+            data-reviews-language-target="original">
+          Very timing and professional
+        </h3>
+        <p class="dashboard-review__text"
+           data-reviews-language-target="translated">
+          অত্যন্ত সময়মত এবং পেশাদার।
+        </p>
+        <p class="dashboard-review__text d-none"
+           data-reviews-language-target="original">
+          Very timing and professional
+        </p>
+      </blockquote>
+    </div>
+  </div>
+</div>
+<div class="col-12 col-sm-6 col-lg-4 mb-3">
+  <div class="card shadow-light-lg h-100 dashboard-review dashboard-review--rating-5">
+    <div class="card-body">
+      <div class="dashboard-review__rating">
+        <img class="dashboard-review__rating-img" alt="" src="/assets/icons/stars-5-a018afe92f6454e5689161fbede039dbc12a4a8b2569c1ef0d9ffb189153e7b3.svg" />
+      </div>
+
+      <p class="dashboard-review__meta">
+        Reviewed on
+        <a class="dashboard-review__order" data-turbo-frame="remote_modal" title="Show summary for #462566" href="/orders/375868/summary">#462566</a>
+        <span class="dashboard-review__meta-sep" aria-hidden="true">&middot;</span>
+        <span class="dashboard-review__time">7 days ago</span>
+      </p>
+
+      <hr class="dashboard-review__divider" />
+
+      <blockquote class="dashboard-review__body">
+        <h3 class="dashboard-review__title"
+            data-reviews-language-target="translated">
+          অত্যন্ত ভাল সার্ভিস
+        </h3>
+        <h3 class="dashboard-review__title d-none"
+            data-reviews-language-target="original">
+          Great service
+        </h3>
+        <p class="dashboard-review__text"
+           data-reviews-language-target="translated">
+          শ্রেষ্ঠ সেবা, সঠিক সময়ে ডেলিভারি
+        </p>
+        <p class="dashboard-review__text d-none"
+           data-reviews-language-target="original">
+          Great service, accurate on time
+        </p>
+      </blockquote>
+    </div>
+  </div>
+</div>
+<div class="col-12 col-sm-6 col-lg-4 mb-3">
+  <div class="card shadow-light-lg h-100 dashboard-review dashboard-review--rating-5">
+    <div class="card-body">
+      <div class="dashboard-review__rating">
+        <img class="dashboard-review__rating-img" alt="" src="/assets/icons/stars-5-a018afe92f6454e5689161fbede039dbc12a4a8b2569c1ef0d9ffb189153e7b3.svg" />
+      </div>
+
+      <p class="dashboard-review__meta">
+        Reviewed on
+        <a class="dashboard-review__order" data-turbo-frame="remote_modal" title="Show summary for #461597" href="/orders/374879/summary">#461597</a>
+        <span class="dashboard-review__meta-sep" aria-hidden="true">&middot;</span>
+        <span class="dashboard-review__time">10 days ago</span>
+      </p>
+
+      <hr class="dashboard-review__divider" />
+
+      <blockquote class="dashboard-review__body">
+        <h3 class="dashboard-review__title"
+            data-reviews-language-target="translated">
+          আপনি সবসময় এত বিস্তারিত এবং...
+        </h3>
+        <h3 class="dashboard-review__title d-none"
+            data-reviews-language-target="original">
+          You are always so thorough and…
+        </h3>
+        <p class="dashboard-review__text"
+           data-reviews-language-target="translated">
+          আপনি যখনই অর্ডার করি, আপনি সবসময় এত বিস্তারিত এবং সক্রিয় হন!! আমার ওয়েবসাইটের সুন্দর ছবিগুলি নিয়মিতভাবে রক্ষা করতে এত সহজ করে দেওয়ার জন্য আপনাকে ধন্যবাদ।
+        </p>
+        <p class="dashboard-review__text d-none"
+           data-reviews-language-target="original">
+          You are always so thorough and proactive when I place an order!! Thank you for always making maintaining my website with beautiful pictures so easy.
+        </p>
+      </blockquote>
+    </div>
+  </div>
+</div>
+<div class="col-12 col-sm-6 col-lg-4 mb-3">
+  <div class="card shadow-light-lg h-100 dashboard-review dashboard-review--rating-5">
+    <div class="card-body">
+      <div class="dashboard-review__rating">
+        <img class="dashboard-review__rating-img" alt="" src="/assets/icons/stars-5-a018afe92f6454e5689161fbede039dbc12a4a8b2569c1ef0d9ffb189153e7b3.svg" />
+      </div>
+
+      <p class="dashboard-review__meta">
+        Reviewed on
+        <a class="dashboard-review__order" data-turbo-frame="remote_modal" title="Show summary for #461602" href="/orders/374884/summary">#461602</a>
+        <span class="dashboard-review__meta-sep" aria-hidden="true">&middot;</span>
+        <span class="dashboard-review__time">10 days ago</span>
+      </p>
+
+      <hr class="dashboard-review__divider" />
+
+      <blockquote class="dashboard-review__body">
+        <h3 class="dashboard-review__title"
+            data-reviews-language-target="translated">
+          ৫ তারা
+        </h3>
+        <h3 class="dashboard-review__title d-none"
+            data-reviews-language-target="original">
+          5 stars
+        </h3>
+        <p class="dashboard-review__text"
+           data-reviews-language-target="translated">
+          সবসময় অসাধারণ সার্ভিস। ভালো কাজ। সময়মতো ডেলিভারি। হাইলি রিকমেন্ড।
+        </p>
+        <p class="dashboard-review__text d-none"
+           data-reviews-language-target="original">
+          great service as always. well done. on time. def recommended
+        </p>
+      </blockquote>
+    </div>
+  </div>
+</div>
+<div class="col-12 col-sm-6 col-lg-4 mb-3">
+  <div class="card shadow-light-lg h-100 dashboard-review dashboard-review--rating-5">
+    <div class="card-body">
+      <div class="dashboard-review__rating">
+        <img class="dashboard-review__rating-img" alt="" src="/assets/icons/stars-5-a018afe92f6454e5689161fbede039dbc12a4a8b2569c1ef0d9ffb189153e7b3.svg" />
+      </div>
+
+      <p class="dashboard-review__meta">
+        Reviewed on
+        <a class="dashboard-review__order" data-turbo-frame="remote_modal" title="Show summary for #462051" href="/orders/375339/summary">#462051</a>
+        <span class="dashboard-review__meta-sep" aria-hidden="true">&middot;</span>
+        <span class="dashboard-review__time">11 days ago</span>
+      </p>
+
+      <hr class="dashboard-review__divider" />
+
+      <blockquote class="dashboard-review__body">
+        <h3 class="dashboard-review__title"
+            data-reviews-language-target="translated">
+          অবিশ্বাস্য সেবা
+        </h3>
+        <h3 class="dashboard-review__title d-none"
+            data-reviews-language-target="original">
+          amazing service
+        </h3>
+        <p class="dashboard-review__text"
+           data-reviews-language-target="translated">
+          সর্বদা দুর্দান্ত সার্ভিস। সময়মতো ভালো কাজ। দলের সাথে যোগাযোগ দুর্দান্ত। হাইলি রিকমেন্ড।
+        </p>
+        <p class="dashboard-review__text d-none"
+           data-reviews-language-target="original">
+          great service as always. well done, on time. great communication with the team. highly recommended 
+        </p>
+      </blockquote>
+    </div>
+  </div>
+</div>
+<div class="col-12 col-sm-6 col-lg-4 mb-3">
+  <div class="card shadow-light-lg h-100 dashboard-review dashboard-review--rating-5">
+    <div class="card-body">
+      <div class="dashboard-review__rating">
+        <img class="dashboard-review__rating-img" alt="" src="/assets/icons/stars-5-a018afe92f6454e5689161fbede039dbc12a4a8b2569c1ef0d9ffb189153e7b3.svg" />
+      </div>
+
+      <p class="dashboard-review__meta">
+        Reviewed on
+        <a class="dashboard-review__order" data-turbo-frame="remote_modal" title="Show summary for #461711" href="/orders/374995/summary">#461711</a>
+        <span class="dashboard-review__meta-sep" aria-hidden="true">&middot;</span>
+        <span class="dashboard-review__time">12 days ago</span>
+      </p>
+
+      <hr class="dashboard-review__divider" />
+
+      <blockquote class="dashboard-review__body">
+        <h3 class="dashboard-review__title"
+            data-reviews-language-target="translated">
+          পারফেকশন প্রয়োজন, পারফেকশন পূর্ণ হয়েছে!
+        </h3>
+        <h3 class="dashboard-review__title d-none"
+            data-reviews-language-target="original">
+          Perfection required, perfection met! 
+        </h3>
+        <p class="dashboard-review__text"
+           data-reviews-language-target="translated">
+          তারা শেষ পর্যন্ত এটি সম্পূর্ণ সঠিকভাবে সম্পাদনা করে গেছে এবং এটি greatly appreciated হয়েছে। আমি শেষ ফলাফলে অনেক খুশি।
+        </p>
+        <p class="dashboard-review__text d-none"
+           data-reviews-language-target="original">
+          They kept editing until they got it exactly right and it was greatly appreciated. I couldn’t be happier with the end results. 
+        </p>
+      </blockquote>
+    </div>
+  </div>
+</div>
+
+    </div>
+    <div id="my_recent_reviews_load_more" class="dashboard-reviews__load-more">
+        <a class="btn btn-outline-warning dashboard-reviews__load-more-btn" data-turbo-stream="true" href="/dashboard/my_recent_reviews?page=2">
+    <i class="bi bi-arrow-down-circle mr-1" aria-hidden="true"></i>
+    Show 10 more reviews
+</a>
+    </div>
+  </div>
+</template></turbo-stream>

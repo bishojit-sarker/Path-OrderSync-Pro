@@ -153,7 +153,7 @@ APP_NAME = "Path OrderSync Pro"
 
 APP_TAGLINE = "Sync Smarter. Work Faster. Better Quality."
 
-CURRENT_VERSION = "v2.1.0"
+CURRENT_VERSION = "v2.1.1"
 
 UPDATE_CHANNEL = "stable"  # "stable" (main) or "dev" (Development pre-releases)
 
@@ -1354,6 +1354,16 @@ def auto_detect_dropbox_path():
 
 DEFAULT_DROPBOX_PATH = auto_detect_dropbox_path()
 DEFAULT_FTP_PATH = r"\\192.168.2.127\Dropbox-SSD\order"
+DEFAULT_VENDOR_AUTO_PATHS = {
+    "clipping_pix": r"Z:\Synology-NAS_1\Dropbox-SSD\Audit_Special\Audit Check\Dropbox Backup\clipping_pix",
+    "creative_path": r"Z:\Synology-NAS_1\Dropbox-SSD\Audit_Special\Audit Check\Dropbox Backup\creative_path",
+    "edgebo": r"Z:\Synology-NAS_1\Dropbox-SSD\Audit_Special\Audit Check\Dropbox Backup\edgebo",
+    "Khandoker_graphics": r"Z:\Synology-NAS_1\Dropbox-SSD\Audit_Special\Audit Check\Dropbox Backup\Khandoker_graphics",
+    "path_subs": r"Z:\Synology-NAS_1\Dropbox-SSD\Audit_Special\Audit Check\Dropbox Backup\path_subs",
+    "perfect_pixel": r"Z:\Synology-NAS_1\Dropbox-SSD\Audit_Special\Audit Check\Dropbox Backup\perfect_pixel",
+    "pixel_path": r"\\192.168.2.127\Backup\pixel_path",
+    "cutout_edge": r"\\192.168.2.127\Backup\cutout_edge",
+}
 FTP_PATH_PRESETS = [
     r"\\192.168.2.127\Dropbox-SSD\order",
     r"\\Synology-NAS\Dropbox-SSD\order"
@@ -1367,7 +1377,8 @@ def load_config():
         "dropbox_path": detected_path,
         "last_seen_version": CURRENT_VERSION,
         "ftp_path": DEFAULT_FTP_PATH,
-        "ftp_enabled": True
+        "ftp_enabled": True,
+        "vendor_auto_paths": dict(DEFAULT_VENDOR_AUTO_PATHS)
     }
 
     if os.path.exists(CONFIG_FILE):
@@ -1390,6 +1401,13 @@ def load_config():
                         cfg["ftp_path"] = DEFAULT_FTP_PATH
                     if "ftp_enabled" not in cfg:
                         cfg["ftp_enabled"] = True
+                    if not isinstance(cfg.get("vendor_auto_paths"), dict):
+                        cfg["vendor_auto_paths"] = dict(DEFAULT_VENDOR_AUTO_PATHS)
+                    else:
+                        merged_vp = dict(DEFAULT_VENDOR_AUTO_PATHS)
+                        for k, v in cfg["vendor_auto_paths"].items():
+                            merged_vp[k] = os.path.normpath(v) if v else ""
+                        cfg["vendor_auto_paths"] = merged_vp
 
         except Exception:
 
@@ -1569,6 +1587,21 @@ def build_ftp_index(ftp_root):
         except Exception:
             pass
     return index
+
+def find_vendor_auto_order_folder(vendor, order_id, vendor_auto_paths):
+    """Checks a vendor's configured auto-download directory for <order_id> or #<order_id>."""
+    if not vendor or not order_id or not isinstance(vendor_auto_paths, dict):
+        return None
+    base_dir = (vendor_auto_paths.get(vendor) or "").strip()
+    if not base_dir or not os.path.isdir(base_dir):
+        return None
+    clean_id = normalize_order_id(order_id)
+    for cand_name in (clean_id, f"#{clean_id}"):
+        cand_path = os.path.normpath(os.path.join(base_dir, cand_name))
+        if os.path.isdir(cand_path):
+            return os.path.normpath(resolve_target_folder(cand_path))
+    return None
+
 
 def resolve_target_folder(order_dir):
 
@@ -4255,7 +4288,7 @@ def fetch_all_releases():
 
     # Only include VERIFIED AVAILABLE releases (active build, local binary, or valid GitHub asset)
 
-    candidate_tags = [CURRENT_VERSION, "v2.0.10", "v2.0.9", "v2.0.8", "v2.0.7", "v2.0.6", "v2.0.5", "v2.0.4", "v2.0.3", "v2.0.2", "v2.0.1", "v2.0.0", "v1.2.3", "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
+    candidate_tags = [CURRENT_VERSION, "v2.1.0", "v2.0.10", "v2.0.9", "v2.0.8", "v2.0.7", "v2.0.6", "v2.0.5", "v2.0.4", "v2.0.3", "v2.0.2", "v2.0.1", "v2.0.0", "v1.2.3", "v1.9.13", "v1.9.12", "v1.9.11", "v1.9.10", "v1.9.9", "v1.9.8", "v1.9.7", "v1.9.6", "v1.9.5", "v1.9.4", "v1.9.3", "v1.9.2", "v1.9.1", "v1.9.0", "v1.8.0", "v1.7.0", "v1.6.0", "v1.5.0", "v1.4.0", "v1.3.0", "v1.2.0"]
 
     for t in github_releases:
 
@@ -4917,6 +4950,68 @@ class SettingsDialog(ctk.CTkToplevel):
                     cb_var.set(v_name == v)
                 self._update_vendor_badge()
                 self.parent._save_selected_vendors()
+
+            auto_paths = self.parent.config_data.setdefault("vendor_auto_paths", {})
+            cur_auto = (auto_paths.get(vendor) or "").strip()
+
+            def _set_auto_path(v=vendor):
+                chosen = filedialog.askdirectory(
+                    title=f"Select Auto-Download Folder for {v}",
+                    initialdir=auto_paths.get(v) or None,
+                    parent=self,
+                )
+                if chosen:
+                    auto_paths[v] = os.path.normpath(chosen)
+                    save_config(self.parent.config_data)
+                    self._rebuild_vendor_list()
+
+            def _clear_auto_path(v=vendor):
+                if v in auto_paths:
+                    auto_paths.pop(v, None)
+                    save_config(self.parent.config_data)
+                    self._rebuild_vendor_list()
+
+            if cur_auto:
+                short_auto = os.path.basename(cur_auto.rstrip("\\/")) or cur_auto
+                btn_clr = ctk.CTkButton(
+                    row,
+                    text="✕",
+                    width=24,
+                    height=24,
+                    command=_clear_auto_path,
+                    font=("Segoe UI", 9, "bold"),
+                    fg_color="transparent",
+                    hover_color="#FEE2E2" if is_light else "#7F1D1D",
+                    text_color=t["danger"],
+                )
+                btn_clr.pack(side="right", padx=(2, 4))
+                btn_auto = ctk.CTkButton(
+                    row,
+                    text=f"📁 {short_auto[:18]}",
+                    width=118,
+                    height=24,
+                    command=_set_auto_path,
+                    font=("Segoe UI", 9),
+                    fg_color="#DCFCE7" if is_light else "#14532D",
+                    hover_color="#BBF7D0" if is_light else "#166534",
+                    text_color="#166534" if is_light else "#BBF7D0",
+                )
+                btn_auto.pack(side="right", padx=(4, 2))
+            else:
+                btn_auto = ctk.CTkButton(
+                    row,
+                    text="Set Auto Folder",
+                    width=96,
+                    height=24,
+                    command=_set_auto_path,
+                    font=("Segoe UI", 9),
+                    fg_color=t.get("btn_secondary_bg", "#ffffff" if is_light else "#1e293b"),
+                    hover_color=t.get("btn_secondary_hover", "#f1f5f9" if is_light else "#334155"),
+                    text_color=t["text_muted"],
+                    border_width=1,
+                    border_color=t["border"],
+                )
+                btn_auto.pack(side="right", padx=(4, 4))
 
             btn_only = ctk.CTkButton(
                 row,
@@ -6122,6 +6217,7 @@ class QCBatchLoaderApp(ctk.CTk):
             font=("Segoe UI", 11)
         )
         self.refresh_local_btn.pack(side="right", padx=(0, 6), pady=4)
+
 
         # Pill 4 (Right): Search Box moved to top control strip (Point 7 green marked area)
         search_border_col = t["border"]
@@ -7507,7 +7603,9 @@ class QCBatchLoaderApp(ctk.CTk):
             dim_fg = ("#475569" if is_selected else "#64748b") if is_light else "#64748b"
 
             # Status column bold text & exact per-status colors
-            if "local" in status_lower:
+            if "ready (auto)" in status_lower:
+                st_fg = "#16a34a" if is_light else "#4ade80"
+            elif "local" in status_lower:
                 st_fg = local_active_fg
             elif "dropbox" in status_lower or "online" in status_lower:
                 st_fg = cloud_active_fg
@@ -7691,7 +7789,7 @@ class QCBatchLoaderApp(ctk.CTk):
             # Completed Photoshop Icon Overlay (#10) - Active (Local: Blue bg, White Ps) vs Inactive (Dropbox: White bg, Blue Ps)
             val_ps = str(vals[9]).strip() if len(vals) > 9 else "-"
             ps_present = bool(val_ps and val_ps not in ("-", "[ - ]"))
-            ps_active = ps_present and ("local" in status_lower)
+            ps_active = ps_present and ("local" in status_lower or "ready (auto)" in status_lower)
             if box_ps:
                 k_ps = f"{iid}_completed_ps"
                 active_keys.add(k_ps)
@@ -8857,12 +8955,32 @@ class QCBatchLoaderApp(ctk.CTk):
                         ftp_folder = None
 
                 resolved_matches = []
+                vendor_auto_paths = self.config_data.get("vendor_auto_paths", {}) if isinstance(self.config_data.get("vendor_auto_paths"), dict) else {}
+                auto_seen_vendors = set()
 
                 for match in matches:
 
                     vendor = match["vendor"]
 
                     order_dir = match["order_dir"]
+
+                    auto_folder = find_vendor_auto_order_folder(vendor, clean_id, vendor_auto_paths)
+                    if auto_folder:
+                        auto_seen_vendors.add(vendor)
+                        file_list, total_size = collect_folder_files(auto_folder)
+                        total_files = len(file_list)
+                        resolved_matches.append({
+                            "vendor": vendor,
+                            "folder_path": auto_folder,
+                            "total_files": total_files,
+                            "total_size": total_size,
+                            "status_text": "Ready (Auto)",
+                            "row_tag": "row_local",
+                            "files_disp": str(total_files),
+                            "disp_size": format_bytes(total_size),
+                            "is_auto": True,
+                        })
+                        continue
 
                     folder_path = resolve_target_folder(order_dir)
 
@@ -8929,9 +9047,30 @@ class QCBatchLoaderApp(ctk.CTk):
                         "disp_size": disp_size,
                     })
 
+                for auto_vendor in vendor_auto_paths:
+                    if auto_vendor in auto_seen_vendors:
+                        continue
+                    if selected_v and auto_vendor not in selected_v:
+                        continue
+                    auto_folder = find_vendor_auto_order_folder(auto_vendor, clean_id, vendor_auto_paths)
+                    if auto_folder:
+                        file_list, total_size = collect_folder_files(auto_folder)
+                        total_files = len(file_list)
+                        resolved_matches.append({
+                            "vendor": auto_vendor,
+                            "folder_path": auto_folder,
+                            "total_files": total_files,
+                            "total_size": total_size,
+                            "status_text": "Ready (Auto)",
+                            "row_tag": "row_local",
+                            "files_disp": str(total_files),
+                            "disp_size": format_bytes(total_size),
+                            "is_auto": True,
+                        })
+
                 ftp_only = None
 
-                if not matches and ftp_folder:
+                if not resolved_matches and ftp_folder:
 
                     file_list, total_size = collect_folder_files(ftp_folder)
 
@@ -8949,7 +9088,7 @@ class QCBatchLoaderApp(ctk.CTk):
                     "clean_id": clean_id,
                     "ftp_folder": ftp_folder,
                     "matches": resolved_matches,
-                    "has_matches": bool(matches),
+                    "has_matches": bool(resolved_matches),
                     "ftp_only": ftp_only,
                 })
 
@@ -9077,7 +9216,9 @@ class QCBatchLoaderApp(ctk.CTk):
 
                     chk_img = self.chk_checked_img if chk == "☑" else self.chk_unchecked_img
 
-                    row_vals = (format_order_id_display(clean_id), vendor, status_text, files_disp, disp_size, "Local", "Cloud", orig_disp, "📁", "Ps")
+                    loc_txt = "-" if match.get("is_auto") else "Local"
+                    cld_txt = "-" if match.get("is_auto") else "Cloud"
+                    row_vals = (format_order_id_display(clean_id), vendor, status_text, files_disp, disp_size, loc_txt, cld_txt, orig_disp, "📁", "Ps")
 
                     if self.tree.exists(item_key):
 
@@ -10824,7 +10965,7 @@ class QCBatchLoaderApp(ctk.CTk):
 
             try:
 
-                os.startfile(target_path)
+                os.startfile(os.path.normpath(target_path))
 
                 order_name = (info.get("order_id") if info else "") or self._get_clean_order_id(item_id)
                 label = "Original (FTP)" if target == "original" else "Completed (Dropbox)"
